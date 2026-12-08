@@ -271,6 +271,12 @@ add('q.signMsg', 'Bonjour {name},\n\nVoici le devis {number} – {title} ({total
 add('v.signed', 'Signé électroniquement le {date} par {name}', 'Electronically signed on {date} by {name}', 'Firmado electrónicamente el {date} por {name}', 'وُقّع إلكترونياً في {date} من طرف {name}')
 add('v.declinedOn', 'Refusé par le client le {date}', 'Declined by the client on {date}', 'Rechazado por el cliente el {date}', 'رفضه الزبون في {date}'); add('v.hash', 'Empreinte', 'Fingerprint', 'Huella', 'البصمة')
 
+add('rv.title', 'Votre avis sur ChronoDevis', 'Your opinion of ChronoDevis', 'Tu opinión sobre ChronoDevis', 'رأيك في ChronoDevis')
+add('rv.text', "Quelques mots sur Trustpilot, positifs ou non, aident d'autres artisans à choisir et nous aident à nous améliorer.", 'A few words on Trustpilot, good or bad, help other tradespeople choose and help us improve.', 'Unas palabras en Trustpilot, buenas o malas, ayudan a otros profesionales a elegir y a nosotros a mejorar.', 'بضع كلمات على Trustpilot، إيجابية كانت أو سلبية، تساعد حرفيين آخرين على الاختيار وتساعدنا على التحسّن.')
+add('rv.btn', 'Donner mon avis', 'Leave a review', 'Dejar mi opinión', 'أترك رأيي')
+add('rv.later', 'Plus tard', 'Later', 'Más tarde', 'لاحقاً')
+add('rv.settings', 'Donner mon avis sur Trustpilot', 'Review us on Trustpilot', 'Opinar en Trustpilot', 'قيّمنا على Trustpilot')
+
 out = {l: {k: v[l] for k, v in K.items()} for l in ['fr', 'en', 'es', 'ar']}
 p = os.path.join(os.path.dirname(__file__), '..', 'public', 'assets', 'i18n.js')
 open(p, 'w', encoding='utf-8').write('/* Généré par tools/i18n_src.py */\nwindow.CD = window.CD || {};\nCD.I18N = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')

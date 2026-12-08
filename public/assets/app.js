@@ -244,7 +244,8 @@
         if (!P.siret_verified) main.append(el('div', { class: 'alert info row between', style: 'margin:14px 0 0;gap:10px' }, el('span', {}, CD.icon('lock'), ' ', T('si.banner')), el('a', { class: 'btn btn-l btn-sm', href: '#settings' }, T('si.bannerBtn'))));
         const dash = el('div', { class: 'card dash', style: 'margin-bottom:18px' });
         const recent = el('div', { class: 'card' }, el('h3', { text: T('home.recent') }), el('div', { class: 'empty' }, el('span', { class: 'spin dk' })));
-        main.append(dash, refTeaser(), recent);
+        const review = el('div');
+        main.append(dash, review, refTeaser(), recent);
         dashboard(dash);
         try {
             const month = new Date().toISOString().slice(0, 7);
@@ -255,6 +256,7 @@
             recent.lastChild.remove();
             if (!qs.length) recent.append(el('div', { class: 'empty', text: T('home.noQuotes') }));
             qs.forEach((q) => recent.append(quoteItem(q)));
+            reviewAsk(review, qs.length);
         } catch (e) { recent.lastChild.replaceWith(el('div', { class: 'alert err', text: e.message })); }
     }
     async function dashboard(box) {
@@ -690,6 +692,7 @@
             sec(T('set.quotes'), el('div', { class: 'grid g2' }, field(T('q.validity'), mk('quote_validity_days', { type: 'number', min: 1 })), field(T('f.mediator'), mk('mediator'), T('f.mediatorHint'))), field(T('f.terms'), terms)),
             el('div', { class: 'row' }, save),
             sec(T('set.account'), el('div', { class: 'row' },
+                el('a', { class: 'btn btn-l', href: REVIEW_URL, target: '_blank', rel: 'noopener' }, CD.icon('star'), T('rv.settings')),
                 el('button', { class: 'btn btn-l', text: T('set.changePass'), onclick: async () => { try { await CD.auth.recover(P.email); toast(T('auth.linkSent'), 5000); } catch (e) { toast(e.message); } } }),
                 el('button', { class: 'btn btn-bad', text: T('set.delete'), onclick: async () => {
                     const c = prompt(T('set.deleteConfirm')); if (c !== 'SUPPRIMER') return;
@@ -706,6 +709,22 @@
             catch (e) { toast(e.message); }
             busy(save, false, T('saveBtn'));
         };
+    }
+
+    // ---------- avis Trustpilot ----------
+    // Proposé à tous les artisans actifs (au moins 3 devis), sans tenir compte de leur satisfaction :
+    // les règles de Trustpilot interdisent de n'inviter que les clients contents.
+    const REVIEW_URL = 'https://fr.trustpilot.com/evaluate/chronodevisia.fr';
+    function reviewAsk(box, nQuotes) {
+        let st = null; try { st = JSON.parse(localStorage.getItem('cdReview') || 'null'); } catch (e) {}
+        if (nQuotes < 3 || (st && (st.done || Date.now() - st.later < 30 * 864e5))) return;
+        const save = (v) => { try { localStorage.setItem('cdReview', JSON.stringify(v)); } catch (e) {} box.innerHTML = ''; };
+        box.append(el('div', { class: 'card rvcard row between', style: 'margin-bottom:18px;gap:12px' },
+            el('div', { class: 'row', style: 'gap:12px' }, el('span', { class: 'refic' }, CD.icon('star')),
+                el('div', {}, el('strong', { text: T('rv.title') }), el('div', { class: 'muted small', text: T('rv.text') }))),
+            el('div', { class: 'row', style: 'gap:8px' },
+                el('a', { class: 'btn btn-p btn-sm', href: REVIEW_URL, target: '_blank', rel: 'noopener', text: T('rv.btn'), onclick: () => save({ done: Date.now() }) }),
+                el('button', { class: 'btn btn-l btn-sm', type: 'button', text: T('rv.later'), onclick: () => save({ later: Date.now() }) }))));
     }
 
     // ---------- parrainage ----------
