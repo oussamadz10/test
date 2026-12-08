@@ -33,7 +33,7 @@ module.exports = async (req, res) => {
     try {
         if (!S.sbConfigured()) return S.send(res, 503, { error: 'Service non configuré.' });
         if (req.method === 'GET') {
-            if (S.rateLimited(req, 120, 3600e3)) return S.send(res, 429, { error: 'Trop de requêtes.' });
+            if (await S.rateLimited(req, 120, 3600e3)) return S.send(res, 429, { error: 'Trop de requêtes.' });
             const x = await load(tokenOf(new URL(req.url, 'http://x').searchParams.get('token')));
             if (!x) return S.send(res, 404, { error: 'Lien invalide.', code: 'notfound' });
             res.setHeader('Cache-Control', 'no-store');
@@ -41,7 +41,7 @@ module.exports = async (req, res) => {
             return S.send(res, 200, { quote: pub(x.q), company, mark: markOf(x.p), expired: !x.q.signed_at && expiredOf(x.q) });
         }
         if (req.method !== 'POST') return S.send(res, 405, { error: 'Méthode non autorisée' });
-        if (S.rateLimited(req, 15, 3600e3)) return S.send(res, 429, { error: 'Trop de tentatives.' });
+        if (await S.rateLimited(req, 15, 3600e3)) return S.send(res, 429, { error: 'Trop de tentatives.' });
         const b = await S.readJson(req);
         const x = await load(tokenOf(b.token));
         if (!x) return S.send(res, 404, { error: 'Lien invalide.', code: 'notfound' });

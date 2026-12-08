@@ -4,9 +4,10 @@ const S = require('../lib/server');
 module.exports = async (req, res) => {
     if (req.method !== 'POST') return S.send(res, 405, { error: 'Méthode non autorisée' });
     try {
-        if (S.rateLimited(req, 5, 3600e3)) return S.send(res, 429, { error: 'Trop de signalements.' });
+        if (await S.rateLimited(req, 5, 3600e3)) return S.send(res, 429, { error: 'Trop de signalements.' });
         const b = await S.readJson(req);
         if (b.website) return S.send(res, 200, { ok: true });
+        if (!(await S.captchaOk(req, b.cfToken))) return S.send(res, 403, { error: 'Vérification anti-robot échouée. Rechargez la page et réessayez.', code: 'captcha' });
         const r = { verify_code: S.str(b.code, 20).toUpperCase(), message: S.text(b.message, 2000), contact: S.str(b.contact, 160), ip: S.clientIp(req) };
         if (!r.message) return S.send(res, 400, { error: 'Message requis.' });
         if (S.sbConfigured()) await S.sb('/rest/v1/reports', { method: 'POST', body: r });

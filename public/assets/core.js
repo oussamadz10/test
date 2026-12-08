@@ -73,9 +73,51 @@
         CD.session = s ? { access_token: s.access_token, refresh_token: s.refresh_token, expires_at: s.expires_at || (Math.floor(Date.now() / 1000) + (s.expires_in || 3600)), user: s.user || (CD.session && CD.session.user) } : null;
         try { s ? localStorage.setItem(SKEY, JSON.stringify(CD.session)) : localStorage.removeItem(SKEY); } catch (e) {}
     }
+    // ---------- anti-robot Cloudflare Turnstile (actif seulement si TURNSTILE_SITE_KEY est configurée) ----------
+    // Widget invisible : il n'apparaît (en bas de l'écran) que si Cloudflare a un doute.
+    CD.captcha = (function () {
+        let loading = null, box = null, wid = null;
+        function load() {
+            if (loading) return loading;
+            loading = new Promise((resolve, reject) => {
+                window.__cdTs = () => resolve();
+                const sc = document.createElement('script');
+                sc.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?onload=__cdTs&render=explicit';
+                sc.async = true; sc.onerror = () => { loading = null; reject(new Error('captcha')); };
+                document.head.append(sc);
+            });
+            return loading;
+        }
+        async function token() {
+            const c = await CD.config();
+            if (!c.turnstileSiteKey) return null;
+            try { await load(); } catch (e) { return null; }
+            if (!box) {
+                box = document.createElement('div');
+                box.setAttribute('style', 'position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:10000');
+                document.body.append(box);
+            }
+            return new Promise((resolve) => {
+                let settled = false;
+                const done = (t) => { if (settled) return; settled = true; clearTimeout(timer); resolve(t || null); };
+                const timer = setTimeout(() => done(null), 45000);
+                try { if (wid !== null) window.turnstile.remove(wid); } catch (e) {}
+                wid = window.turnstile.render(box, {
+                    sitekey: c.turnstileSiteKey, appearance: 'interaction-only', action: 'form',
+                    callback: done, 'error-callback': () => done(null), 'expired-callback': () => done(null), 'timeout-callback': () => done(null)
+                });
+            });
+        }
+        return { token };
+    })();
+    const CAPTCHA_AUTH = /^\/(signup|token\?grant_type=password|recover|resend)/;
     async function authFetch(path, body, opts) {
         const c = await CD.config();
         if (!c.supabaseUrl) throw new Error(CD.T('err.notConfigured'));
+        if (body && c.turnstileSiteKey && CAPTCHA_AUTH.test(path)) {
+            const t = await CD.captcha.token();
+            if (t) body = Object.assign({}, body, { gotrue_meta_security: { captcha_token: t } });
+        }
         const r = await fetch(c.supabaseUrl + '/auth/v1' + path, {
             method: (opts && opts.method) || 'POST',
             headers: Object.assign({ apikey: c.supabaseAnonKey, 'Content-Type': 'application/json' }, (opts && opts.token) ? { Authorization: 'Bearer ' + opts.token } : {}),
@@ -134,6 +176,10 @@
     CD.api = async function (path, body, needAuth) {
         const headers = { 'Content-Type': 'application/json' };
         if (needAuth) { const tok = await CD.token(); if (tok) headers.Authorization = 'Bearer ' + tok; }
+        else if (/^(analyze-devis|request|report)$/.test(path)) {
+            const t = await CD.captcha.token();
+            if (t) body = Object.assign({}, body, { cfToken: t });
+        }
         const r = await fetch('/api/' + path, { method: 'POST', headers, body: JSON.stringify(body || {}) });
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw Object.assign(new Error(j.error || ('Erreur ' + r.status)), { status: r.status, code: j.code });

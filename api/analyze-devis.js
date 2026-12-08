@@ -30,7 +30,8 @@ module.exports = async (req, res) => {
             input.images = AI.parseImages(body.images, acc.limits.photos ? 5 : 0);
             if (!(await S.useAiQuota(profile, acc))) return S.send(res, 429, { error: 'Quota mensuel d\'estimations atteint pour votre formule.', code: 'quota' });
         } else if (slug) {                                              // 2. page client
-            if (S.rateLimited(req, 6, 3600e3)) return S.send(res, 429, { error: 'Trop de demandes. Réessayez plus tard.' });
+            if (await S.rateLimited(req, 6, 3600e3)) return S.send(res, 429, { error: 'Trop de demandes. Réessayez plus tard.' });
+            if (!(await S.captchaOk(req, body.cfToken))) return S.send(res, 403, { error: 'Vérification anti-robot échouée. Rechargez la page et réessayez.', code: 'captcha' });
             profile = S.sbConfigured() ? await S.getProfileBySlug(slug) : null;
             if (!profile || profile.public_page_enabled === false) return S.send(res, 404, { error: 'Page introuvable.' });
             const acc = S.access(profile);
@@ -38,7 +39,8 @@ module.exports = async (req, res) => {
             input.images = AI.parseImages(body.images, acc.limits.photos ? 3 : 0);
             if (!(await S.useAiQuota(profile, acc))) return S.send(res, 429, { error: 'Le simulateur de cette entreprise est momentanément indisponible.' });
         } else {                                                        // 3. démo
-            if (S.rateLimited(req, 3, 3600e3)) return S.send(res, 429, { error: 'Limite de la démo atteinte. Créez votre compte gratuit pour continuer.', code: 'demo_limit' });
+            if (await S.rateLimited(req, 3, 3600e3)) return S.send(res, 429, { error: 'Limite de la démo atteinte. Créez votre compte gratuit pour continuer.', code: 'demo_limit' });
+            if (!(await S.captchaOk(req, body.cfToken))) return S.send(res, 403, { error: 'Vérification anti-robot échouée. Rechargez la page et réessayez.', code: 'captcha' });
             input.images = AI.parseImages(body.images, 1);
         }
 

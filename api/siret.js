@@ -10,7 +10,7 @@ module.exports = async (req, res) => {
     try {
         const user = await S.getUser(req);
         if (!user) return S.send(res, 401, { error: 'Session expirée.', code: 'auth' });
-        if (S.rateLimited(req, 10, 3600e3)) return S.send(res, 429, { error: 'Trop de tentatives.', code: 'busy' });
+        if (await S.rateLimited(req, 10, 3600e3)) return S.send(res, 429, { error: 'Trop de tentatives.', code: 'busy' });
         const p = await S.getProfile(user.id);
         if (!p) return S.send(res, 404, { error: 'Profil introuvable.', code: 'auth' });
         const b = await S.readJson(req);
