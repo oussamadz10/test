@@ -32,7 +32,7 @@ grant execute on function public.has_mfa(uuid) to authenticated;
 create or replace function public.protect_iban() returns trigger language plpgsql security definer set search_path = public as $$
 declare wanted text := regexp_replace(upper(coalesce(new.iban, '')), '\s', '', 'g');
 begin
-  if coalesce(auth.jwt()->>'role', '') <> 'authenticated' then return new; end if;   -- service et SQL : libres
+  if coalesce(auth.jwt()->>'role', '') <> 'authenticated' or current_setting('cd.trusted', true) = '1' then return new; end if;   -- service, SQL et fonctions internes : libres
   -- ces colonnes ne se modifient jamais directement depuis le navigateur
   new.iban_pending_at := old.iban_pending_at; new.iban_changed_at := old.iban_changed_at;
   if coalesce(new.iban_pending, '') <> coalesce(old.iban_pending, '') and coalesce(new.iban_pending, '') <> '' then
@@ -56,8 +56,10 @@ create trigger profiles_protect_iban before update on public.profiles for each r
 -- Applique un IBAN en attente quand les 72 heures sont écoulées (appelé à l'ouverture de l'application)
 create or replace function public.apply_pending_iban() returns void language plpgsql security definer set search_path = public as $$
 begin
+  perform set_config('cd.trusted', '1', true);
   update public.profiles set iban = iban_pending, iban_pending = '', iban_pending_at = null, iban_changed_at = now()
    where id = auth.uid() and coalesce(iban_pending, '') <> '' and iban_pending_at < now() - interval '72 hours';
+  perform set_config('cd.trusted', '', true);
 end $$;
 grant execute on function public.apply_pending_iban() to authenticated;
 
