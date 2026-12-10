@@ -380,9 +380,9 @@ create or replace function public.invoice_number() returns trigger language plpg
 declare n int;
 begin
   update public.profiles set invoice_counter = invoice_counter + 1 where id = new.user_id returning invoice_counter into n;
-  new.number := 'F-' || to_char(coalesce(new.issue_date, current_date), 'YYYY') || '-' || lpad(n::text, 4, '0');
+  new.issue_date := current_date;                       -- jamais antidatée
+  new.number := 'F-' || to_char(new.issue_date, 'YYYY') || '-' || lpad(n::text, 4, '0');
   new.status := 'issued'; new.paid_at := null; new.reminders := 0; new.last_reminder_at := null;
-  if new.issue_date is null or current_user in ('authenticated', 'anon') then new.issue_date := current_date; end if;
   return new;
 end $$;
 drop trigger if exists invoices_number on public.invoices;
