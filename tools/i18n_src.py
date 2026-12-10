@@ -326,6 +326,7 @@ add("f.iban", "IBAN (affiché sur vos factures)", "IBAN (shown on your invoices)
 add("f.dueDays", "Délai de paiement par défaut (jours)", "Default payment term (days)", "Plazo de pago por defecto (días)", "أجل الدفع الافتراضي (أيام)")
 add("f.dueDaysHint", "0 = paiement à réception. Entre professionnels, 30 jours maximum par défaut (60 jours si convenu).", "0 = payment on receipt. Between businesses, 30 days by default (60 if agreed).", "0 = pago a la recepción. Entre empresas, 30 días por defecto (60 si se acuerda).", "0 = الدفع عند الاستلام. بين المهنيين، 30 يوماً افتراضياً (60 إذا اتُّفق).")
 add("inv.depositsDone", "Acomptes déjà facturés : {total}", "Deposits already invoiced: {total}", "Anticipos ya facturados: {total}", "دفعات مسبقة مفوترة: {total}")
+add('inv.xmlSaved', "Fichier {name} enregistré dans vos téléchargements. C'est un fichier pour le logiciel de votre comptable : il n'est pas fait pour être lu.", 'File {name} saved to your downloads. It is meant for your accountant\'s software, not for reading.', 'Archivo {name} guardado en sus descargas. Es para el programa de su gestor, no para leerlo.', 'تم حفظ الملف {name} في التنزيلات. إنه ملف لبرنامج المحاسب، وليس للقراءة.')
 out = {l: {k: v[l] for k, v in K.items()} for l in ['fr', 'en', 'es', 'ar']}
 p = os.path.join(os.path.dirname(__file__), '..', 'public', 'assets', 'i18n.js')
 open(p, 'w', encoding='utf-8').write('/* Généré par tools/i18n_src.py */\nwindow.CD = window.CD || {};\nCD.I18N = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')

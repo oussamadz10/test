@@ -690,9 +690,16 @@
             const payBox = st === 'paid'
                 ? el('button', { class: 'btn btn-l btn-sm', onclick: async () => { await CD.db('/invoices?id=eq.' + id, { method: 'PATCH', body: { status: 'issued' } }); invoiceView(id); } }, T('inv.unpay'))
                 : el('div', { class: 'row', style: 'gap:6px' }, method, el('button', { class: 'btn btn-p btn-sm', onclick: async () => { await CD.db('/invoices?id=eq.' + id, { method: 'PATCH', body: { status: 'paid', paid_at: new Date().toISOString(), payment_method: method.value } }); toast(T('saved')); invoiceView(id); } }, CD.icon('check'), T('inv.markPaid')));
-            const xml = () => {
-                const blob = new Blob([CD.facturX(inv)], { type: 'application/xml' }), a = el('a', { href: URL.createObjectURL(blob), download: inv.number + '_factur-x.xml' });
-                document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+            // Fichier XML à enregistrer (pas à afficher) : il est destiné au logiciel du comptable
+            const xml = async () => {
+                const name = inv.number + '_factur-x.xml', data = CD.facturX(inv);
+                const file = typeof File === 'function' ? new File([data], name, { type: 'application/xml' }) : null;
+                if (file && navigator.canShare && navigator.canShare({ files: [file] }) && /iphone|ipad|ipod|android/i.test(navigator.userAgent)) {
+                    try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e.name === 'AbortError') return; }
+                }
+                const a = el('a', { href: URL.createObjectURL(new Blob([data], { type: 'application/octet-stream' })), download: name });
+                document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+                toast(T('inv.xmlSaved', { name }), 5000);
             };
             main.append(el('div', { class: 'row between no-print', style: 'margin-bottom:14px' },
                 el('a', { class: 'btn btn-g btn-sm', href: '#invoices' }, CD.icon('back', 'flip'), T('nav.invoices')),
