@@ -36,6 +36,11 @@
         if (!CD.session) { $('#logout').classList.add('hidden'); return authView(new URLSearchParams(location.search).get('signup') ? 'signup' : 'login'); }
         if (h && h.type === 'recovery') return newPasswordView();
         try {
+            const factor = await CD.mfa.needed();
+            if (factor) return mfaLoginView(factor);
+        } catch (e) { if (/JWT|session|401/i.test(e.message)) return authView('login'); }
+        try {
+            await CD.db('/rpc/apply_pending_iban', { method: 'POST', body: {} }).catch(() => {});
             const rows = await CD.db('/profiles?select=*');
             P = rows && rows[0];
             if (!P) throw new Error(T('err.profile'));
@@ -246,7 +251,7 @@
         const recent = el('div', { class: 'card' }, el('h3', { text: T('home.recent') }), el('div', { class: 'empty' }, el('span', { class: 'spin dk' })));
         const review = el('div');
         const lateBox = el('div');
-        main.append(lateBox, dash, review, refTeaser(), recent);
+        main.append(ibanPendingBanner(), lateBox, dash, review, refTeaser(), recent);
         lateInvoices(lateBox);
         dashboard(dash);
         try {
@@ -792,6 +797,72 @@
         } catch (e) { main.innerHTML = ''; main.append(el('div', { class: 'alert err', text: e.message })); }
     }
 
+    // ---------- IBAN en attente (délai de sécurité de 72 h) ----------
+    function ibanPendingBanner(inSettings) {
+        if (!P || !P.iban_pending) return '';
+        const until = new Date(new Date(P.iban_pending_at).getTime() + 72 * 3600e3).toLocaleString(CD.lang === 'ar' ? 'fr-FR' : CD.lang, { dateStyle: 'medium', timeStyle: 'short' });
+        const cancel = el('button', { class: 'btn btn-bad btn-sm', type: 'button', onclick: async () => {
+            try { await CD.db('/profiles?id=eq.' + P.id, { method: 'PATCH', body: { iban_pending: '' } }); P.iban_pending = ''; toast(T('iban.cancelled')); route(); } catch (e) { toast(e.message); }
+        } }, T('iban.cancel'));
+        return el('div', { class: 'alert ' + (inSettings ? 'info' : 'err'), style: 'margin:12px 0 14px' },
+            el('div', { text: T('iban.pending', { iban: P.iban_pending, date: until }) }),
+            el('div', { class: 'small', style: 'margin:6px 0 8px', text: T('iban.notYou') }), cancel);
+    }
+
+    // ---------- double authentification ----------
+    function mfaLoginView(factor) {
+        $('#logout').classList.remove('hidden');
+        const code = input('', { inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 6, placeholder: '123456', style: 'font-size:1.4rem;letter-spacing:.3em;text-align:center' });
+        const go = el('button', { class: 'btn btn-p btn-lg', type: 'submit', text: T('mfa.verify') }), msg = el('div');
+        root.innerHTML = '';
+        root.append(el('div', { class: 'auth' }, el('form', { class: 'card', onsubmit: async (e) => {
+            e.preventDefault(); msg.innerHTML = ''; busy(go, true);
+            try { await CD.mfa.verify(factor.id, code.value); boot(); }
+            catch (err) { msg.append(el('div', { class: 'alert err', text: T('mfa.bad') })); busy(go, false, T('mfa.verify')); code.select(); }
+        } }, el('h1', { style: 'font-size:1.4rem' }, CD.icon('lock'), ' ', T('mfa.title')), el('p', { class: 'muted', text: T('mfa.loginHint') }), code, msg,
+            el('div', { class: 'row', style: 'margin-top:12px' }, go, el('button', { class: 'btn btn-g', type: 'button', text: T('logout'), onclick: async () => { await CD.auth.signOut(); location.reload(); } })))));
+        setTimeout(() => code.focus(), 50);
+    }
+    function securityCard(sec) {
+        const box = el('div', {}, el('div', { class: 'empty' }, el('span', { class: 'spin dk' })));
+        const draw = async () => {
+            box.innerHTML = '';
+            let on = [];
+            try { on = await CD.mfa.verified(); } catch (e) { box.append(el('div', { class: 'alert err', text: e.message })); return; }
+            if (on.length) {
+                box.append(el('div', { class: 'row between', style: 'gap:10px' }, el('div', {}, el('span', { class: 'pill ok' }, CD.icon('check'), T('mfa.on')), el('p', { class: 'hint', text: T('mfa.onHint') })),
+                    el('button', { class: 'btn btn-l btn-sm', type: 'button', text: T('mfa.disable'), onclick: async () => {
+                        if (!confirm(T('mfa.disableConfirm'))) return;
+                        try { for (const f of on) await CD.mfa.unenroll(f.id); toast(T('mfa.disabled')); draw(); } catch (e) { toast(e.message); }
+                    } })));
+                return;
+            }
+            const start = el('button', { class: 'btn btn-d', type: 'button' }, CD.icon('lock'), T('mfa.enable'));
+            box.append(el('p', { class: 'hint', text: T('mfa.why') }), start);
+            start.onclick = async () => {
+                busy(start, true);
+                let f;
+                try { f = await CD.mfa.enroll(); } catch (e) { toast(e.message); busy(start, false, T('mfa.enable')); return; }
+                const code = input('', { inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 6, placeholder: '123456', style: 'max-width:160px;letter-spacing:.2em' });
+                const ok = el('button', { class: 'btn btn-p', type: 'button', text: T('mfa.confirm') });
+                box.innerHTML = '';
+                box.append(el('ol', { style: 'padding-inline-start:18px;margin:0 0 10px' }, el('li', { text: T('mfa.step1') }), el('li', { text: T('mfa.step2') }), el('li', { text: T('mfa.step3') })),
+                    el('div', { class: 'row', style: 'gap:16px;align-items:flex-start' },
+                        el('img', { src: f.totp.qr_code, alt: 'QR code', width: 180, height: 180, style: 'background:#fff;border-radius:10px;padding:6px;border:1px solid var(--line)' }),
+                        el('div', {}, el('div', { class: 'small muted', text: T('mfa.manual') }), el('code', { style: 'word-break:break-all;font-size:.85rem', text: f.totp.secret }),
+                            el('div', { class: 'row', style: 'margin-top:12px;gap:8px' }, code, ok))));
+                ok.onclick = async () => {
+                    busy(ok, true);
+                    try { await CD.mfa.verify(f.id, code.value); toast(T('mfa.enabled'), 5000); draw(); }
+                    catch (e) { toast(T('mfa.bad')); busy(ok, false, T('mfa.confirm')); }
+                };
+                setTimeout(() => code.focus(), 50);
+            };
+        };
+        draw();
+        return sec(T('mfa.section'), box);
+    }
+
     // ---------- demandes clients ----------
     async function requestsView() {
         const box = el('div', { class: 'card' }, el('div', { class: 'empty' }, el('span', { class: 'spin dk' })));
@@ -911,8 +982,9 @@
             sec(T('set.pricing'), el('p', { class: 'hint', text: T('set.pricingHint') }), el('div', { class: 'grid g3' }, field(T('f.hourly'), mk('hourly_rate', { type: 'number', min: 0, step: '0.5', placeholder: 'IA' })),
                 field(T('f.travel'), mk('travel_fee', { type: 'number', min: 0, placeholder: 'IA' })), field(T('f.radius'), mk('service_radius_km', { type: 'number', min: 1 })))),
             sec(T('set.quotes'), el('div', { class: 'grid g2' }, field(T('q.validity'), mk('quote_validity_days', { type: 'number', min: 1 })), field(T('f.mediator'), mk('mediator'), T('f.mediatorHint'))), field(T('f.terms'), terms)),
-            sec(T('set.invoices'), el('div', { class: 'grid g2' }, field(T('f.iban'), mk('iban', { autocomplete: 'off', placeholder: 'FR76 …' })), field(T('f.dueDays'), mk('invoice_due_days', { type: 'number', min: 0, max: 60 }), T('f.dueDaysHint')))),
+            sec(T('set.invoices'), el('div', { class: 'grid g2' }, field(T('f.iban'), mk('iban', { autocomplete: 'off', placeholder: 'FR76 …' }), T('iban.hint')), field(T('f.dueDays'), mk('invoice_due_days', { type: 'number', min: 0, max: 60 }), T('f.dueDaysHint'))), ibanPendingBanner(true)),
             el('div', { class: 'row' }, save),
+            securityCard(sec),
             sec(T('set.account'), el('div', { class: 'row' },
                 el('a', { class: 'btn btn-l', href: REVIEW_URL, target: '_blank', rel: 'noopener' }, CD.icon('star'), T('rv.settings')),
                 el('button', { class: 'btn btn-l', text: T('set.changePass'), onclick: async () => { try { await CD.auth.recover(P.email); toast(T('auth.linkSent'), 5000); } catch (e) { toast(e.message); } } }),
@@ -928,7 +1000,14 @@
             body.invoice_due_days = Math.min(60, Math.max(0, parseInt(F.invoice_due_days.value, 10) || 0));
             body.hourly_rate = n(F.hourly_rate.value); body.travel_fee = n(F.travel_fee.value);
             body.service_radius_km = n(F.service_radius_km.value) || 50; body.quote_validity_days = n(F.quote_validity_days.value) || 30;
-            try { await CD.db('/profiles?id=eq.' + P.id, { method: 'PATCH', body }); Object.assign(P, body); toast(T('saved')); }
+            const ibanBefore = P.iban || '';
+            try {
+                await CD.db('/profiles?id=eq.' + P.id, { method: 'PATCH', body }); Object.assign(P, body);
+                const fresh = (await CD.db('/profiles?select=*'))[0]; if (fresh) P = fresh;
+                F.iban.value = P.iban || '';
+                if (P.iban_pending && body.iban && body.iban.replace(/\s/g, '') !== ibanBefore.replace(/\s/g, '')) { toast(T('iban.pendingToast'), 7000); settingsView(); return; }
+                toast(T('saved'));
+            }
             catch (e) { toast(e.message); }
             busy(save, false, T('saveBtn'));
         };

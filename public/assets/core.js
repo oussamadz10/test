@@ -153,6 +153,29 @@
             return { type: h.get('type') };
         }
     };
+    // ---------- double authentification (TOTP, Supabase MFA) ----------
+    CD.mfa = {
+        aal() {
+            try { const p = (CD.session && CD.session.access_token || '').split('.')[1]; return JSON.parse(atob(p.replace(/-/g, '+').replace(/_/g, '/'))).aal || 'aal1'; }
+            catch (e) { return 'aal1'; }
+        },
+        async factors() { const u = await authFetch('/user', null, { method: 'GET', token: await CD.token() }); return (u.factors || []).filter((f) => f.factor_type === 'totp'); },
+        async verified() { return (await this.factors()).filter((f) => f.status === 'verified'); },
+        async enroll() {
+            for (const f of await this.factors()) if (f.status !== 'verified') { try { await authFetch('/factors/' + f.id, null, { method: 'DELETE', token: await CD.token() }); } catch (e) {} }
+            return authFetch('/factors', { factor_type: 'totp', friendly_name: 'ChronoDevis ' + new Date().toISOString().slice(0, 16) }, { token: await CD.token() });
+        },
+        async verify(factorId, code) {
+            const tok = await CD.token();
+            const ch = await authFetch('/factors/' + factorId + '/challenge', {}, { token: tok });
+            const j = await authFetch('/factors/' + factorId + '/verify', { challenge_id: ch.id, code: String(code).replace(/\s/g, '') }, { token: tok });
+            if (j.access_token) saveSession(j);
+            return j;
+        },
+        async unenroll(factorId) { const j = await authFetch('/factors/' + factorId, null, { method: 'DELETE', token: await CD.token() }); return j; },
+        // Session à confirmer par code ? (facteur vérifié mais session de niveau 1)
+        async needed() { if (this.aal() === 'aal2') return null; const v = await this.verified(); return v.length ? v[0] : null; }
+    };
     CD.token = async function () {
         const s = CD.session;
         if (!s) return null;
@@ -250,6 +273,8 @@
         const mark = opts.mark || '';
         const cancelled = inv.status === 'cancelled' ? `<div class="paidstamp" style="border-color:#b91c1c;color:#b91c1c">ANNULÉE PAR AVOIR</div>` : '';
         const creditRef = credit ? `<div class="bx" style="margin-top:12px"><b>Avoir établi en annulation totale de la facture n° ${f(d.creditOfNumber)} du ${day(d.creditOfDate)}.</b> Le montant ci-dessous vient en déduction de cette facture.</div>` : '';
+        const vurl = inv.verify_code ? location.origin + '/v/' + inv.verify_code : '', vcode = inv.verify_code ? inv.verify_code.slice(0, 5) + '-' + inv.verify_code.slice(5) : '';
+        const verifyBlock = vurl && window.QR ? `<div class="vfy"><div class="qr">${window.QR.svg(vurl, 84)}</div><div><b>Vérifiez cette ${credit ? 'pièce' : 'facture'} et l'IBAN avant de payer</b><br>Scannez le QR code ou rendez-vous sur <b>${f(location.host)}/v</b> avec le code <b>${vcode}</b>.<br>Si l'IBAN affiché en ligne est différent de celui de ce document, ne payez pas et appelez l'entreprise.</div></div>` : '';
         const paid = inv.status === 'paid' ? `<div class="paidstamp">PAYÉE le ${new Date(inv.paid_at).toLocaleDateString('fr-FR')}${inv.payment_method ? ' – ' + f(inv.payment_method) : ''}</div>` : '';
         return `<div class="devis">${mark ? `<div class="wm" aria-hidden="true"><span>${mark}</span><span>${mark}</span><span>${mark}</span></div><div class="wm-top">${mark === 'ENTREPRISE NON VÉRIFIÉE' ? 'Entreprise non vérifiée – identité non contrôlée par ChronoDevis' : 'Document de démonstration – sans valeur commerciale'}</div>` : ''}
   <div style="display:flex;justify-content:space-between;gap:20px;align-items:flex-start">
@@ -269,6 +294,7 @@
     ${S.insurance ? `<p><b>Assurance professionnelle :</b> ${f(S.insurance)}</p>` : ''}
     ${S.mediator ? `<p><b>Médiateur de la consommation :</b> ${f(S.mediator)}</p>` : ''}
   </div>
+  ${verifyBlock}
 </div>`;
     };
     // Données de la facture au format Factur-X / ZUGFeRD (CII, profil EN 16931)
