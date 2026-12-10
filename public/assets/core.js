@@ -234,35 +234,37 @@
         return Object.fromEntries(keys.map((k) => [k, P[k] == null ? '' : P[k]]));
     };
     CD.invoiceDue = (inv) => Math.round(((Number(inv.total_ttc) || 0) - (Number(inv.prepaid) || 0)) * 100) / 100;
-    CD.invoiceLate = (inv) => inv.status !== 'paid' && inv.due_date && new Date(inv.due_date + 'T23:59:59') < new Date();
-    const KIND_TITLE = { invoice: 'FACTURE', deposit: "FACTURE D'ACOMPTE", balance: 'FACTURE DE SOLDE' };
+    CD.invoiceLate = (inv) => inv.status === 'issued' && inv.kind !== 'credit' && inv.due_date && new Date(inv.due_date + 'T23:59:59') < new Date();
+    const KIND_TITLE = { invoice: 'FACTURE', deposit: "FACTURE D'ACOMPTE", balance: 'FACTURE DE SOLDE', credit: 'AVOIR' };
     CD.invoiceDoc = function (inv, opts) {
         opts = opts || {}; const eur = CD.eur, FORM_LABEL = CD.FORM_LABEL;
         const d = inv.data || {}, S = d.seller || {}, lines = d.lines || [], franchise = S.vat_regime === 'franchise';
         const f = (x) => x ? CD.esc(x) : '', day = (x) => x ? new Date(x + (String(x).length === 10 ? 'T12:00:00' : '')).toLocaleDateString('fr-FR') : '';
         const co = [f(S.address), [f(S.postal_code), f(S.city)].filter(Boolean).join(' ')].filter(Boolean).join('<br>');
         const ids = [S.siret ? 'SIRET ' + f(S.siret) : '', S.rcs_rm ? f(S.rcs_rm) : '', !franchise && S.vat_number ? 'TVA ' + f(S.vat_number) : ''].filter(Boolean).join(' · ');
+        const due = CD.invoiceDue(inv), credit = inv.kind === 'credit', neg = (v) => credit ? '− ' + eur(v) : eur(v);
         const rows = lines.map((l) => `<tr><td>${f(l.label)}</td><td class="r">${l.qty} ${f(l.unit)}</td><td class="r">${eur(l.unitPrice)}</td><td class="r">${eur(l.qty * l.unitPrice)}</td></tr>`).join('');
-        const vatRows = franchise ? `<tr><td colspan="2" style="font-size:10.5px">TVA non applicable, art. 293 B du CGI</td></tr>` : `<tr><td>TVA ${String(d.vatRate).replace('.', ',')} %</td><td class="r">${eur(inv.total_vat)}</td></tr>`;
+        const vatRows = franchise ? `<tr><td colspan="2" style="font-size:10.5px">TVA non applicable, art. 293 B du CGI</td></tr>` : `<tr><td>TVA ${String(d.vatRate).replace('.', ',')} %</td><td class="r">${neg(inv.total_vat)}</td></tr>`;
         const ded = (d.deductions || []).map((x) => `<tr><td>Acompte ${f(x.number)}</td><td class="r">− ${eur(x.ttc)}</td></tr>`).join('');
-        const due = CD.invoiceDue(inv);
         const reduced = !franchise && (Number(d.vatRate) === 10 || Number(d.vatRate) === 5.5) ? '<p>Taux réduit de TVA appliqué sur la base de l\'attestation remise par le client (art. 279-0 bis du CGI).</p>' : '';
         const mark = opts.mark || '';
+        const cancelled = inv.status === 'cancelled' ? `<div class="paidstamp" style="border-color:#b91c1c;color:#b91c1c">ANNULÉE PAR AVOIR</div>` : '';
+        const creditRef = credit ? `<div class="bx" style="margin-top:12px"><b>Avoir établi en annulation totale de la facture n° ${f(d.creditOfNumber)} du ${day(d.creditOfDate)}.</b> Le montant ci-dessous vient en déduction de cette facture.</div>` : '';
         const paid = inv.status === 'paid' ? `<div class="paidstamp">PAYÉE le ${new Date(inv.paid_at).toLocaleDateString('fr-FR')}${inv.payment_method ? ' – ' + f(inv.payment_method) : ''}</div>` : '';
         return `<div class="devis">${mark ? `<div class="wm" aria-hidden="true"><span>${mark}</span><span>${mark}</span><span>${mark}</span></div><div class="wm-top">${mark === 'ENTREPRISE NON VÉRIFIÉE' ? 'Entreprise non vérifiée – identité non contrôlée par ChronoDevis' : 'Document de démonstration – sans valeur commerciale'}</div>` : ''}
   <div style="display:flex;justify-content:space-between;gap:20px;align-items:flex-start">
     <div>${S.logo_url ? `<img src="${f(S.logo_url)}" alt="" style="max-height:60px;max-width:180px;margin-bottom:6px"><br>` : ''}<div class="co">${f(S.company_name)}</div>
       <div>${FORM_LABEL[S.legal_form] || ''}</div><div>${co}</div><div>${[f(S.phone), f(S.contact_email)].filter(Boolean).join(' · ')}</div><div style="font-size:11px;color:#555">${ids}</div></div>
-    <div style="text-align:end"><h1>${KIND_TITLE[inv.kind] || 'FACTURE'}</h1><div>N° <b>${f(inv.number)}</b></div><div>Date d'émission : ${day(inv.issue_date)}</div>${inv.service_date ? `<div>Date des travaux : ${day(inv.service_date)}</div>` : ''}<div>Échéance : <b>${inv.due_date ? day(inv.due_date) : 'à réception'}</b></div>${d.quoteNumber ? `<div>Devis de référence : ${f(d.quoteNumber)}</div>` : ''}</div>
+    <div style="text-align:end"><h1>${KIND_TITLE[inv.kind] || 'FACTURE'}</h1><div>N° <b>${f(inv.number)}</b></div><div>Date d'émission : ${day(inv.issue_date)}</div>${inv.service_date ? `<div>Date des travaux : ${day(inv.service_date)}</div>` : ''}${credit ? '' : `<div>Échéance : <b>${inv.due_date ? day(inv.due_date) : 'à réception'}</b></div>`}${d.quoteNumber ? `<div>Devis de référence : ${f(d.quoteNumber)}</div>` : ''}${d.replaces ? `<div>Annule et remplace la facture n° ${f(d.replaces)}</div>` : ''}</div>
   </div>
-  ${paid}
+  ${paid}${cancelled}${creditRef}
   <div class="boxes"><div class="bx"><b>Objet</b><br>${f(inv.title)}<div style="color:#555;margin-top:4px">Opération : prestation de services</div></div>
     <div class="bx"><b>Client</b><br>${f(inv.client_name) || '—'}<br>${f(inv.client_address)}${inv.client_siren ? '<br>SIREN ' + f(inv.client_siren) : ''}<br>${[f(inv.client_phone), f(inv.client_email)].filter(Boolean).join(' · ')}</div></div>
   <table><thead><tr><th>Désignation</th><th class="r">Quantité</th><th class="r">Prix unitaire HT</th><th class="r">Total HT</th></tr></thead><tbody>${rows}</tbody></table>
-  <table class="tot"><tr><td>Total HT</td><td class="r">${eur(inv.total_ht)}</td></tr>${vatRows}<tr class="${ded ? '' : 'g'}"><td>${franchise ? 'Total' : 'Total TTC'}</td><td class="r">${eur(inv.total_ttc)}</td></tr>${ded}${ded ? `<tr class="g"><td>Reste à payer</td><td class="r">${eur(due)}</td></tr>` : ''}</table>
+  <table class="tot"><tr><td>Total HT</td><td class="r">${neg(inv.total_ht)}</td></tr>${vatRows}<tr class="${ded ? '' : 'g'}"><td>${credit ? "Montant de l'avoir" : franchise ? 'Total' : 'Total TTC'}</td><td class="r">${neg(inv.total_ttc)}</td></tr>${ded}${ded ? `<tr class="g"><td>${credit ? 'Avoir net' : 'Reste à payer'}</td><td class="r">${neg(due)}</td></tr>` : ''}</table>
   <div class="legal">
-    <p><b>Conditions de paiement :</b> ${f(S.payment_terms) || 'paiement à réception'}${inv.due_date ? ' – au plus tard le ' + day(inv.due_date) : ''}.${S.iban ? ' Virement : IBAN ' + f(S.iban) + '.' : ''} Pas d'escompte pour paiement anticipé.</p>
-    <p>En cas de retard de paiement, pénalités au taux d'intérêt légal majoré de 10 points ; pour les clients professionnels, indemnité forfaitaire de 40 € pour frais de recouvrement (art. L441-10 et D441-5 du Code de commerce).</p>
+    ${credit ? '' : `<p><b>Conditions de paiement :</b> ${f(S.payment_terms) || 'paiement à réception'}${inv.due_date ? ' – au plus tard le ' + day(inv.due_date) : ''}.${S.iban ? ' Virement : IBAN ' + f(S.iban) + '.' : ''} Pas d'escompte pour paiement anticipé.</p>
+    <p>En cas de retard de paiement, pénalités au taux d'intérêt légal majoré de 10 points ; pour les clients professionnels, indemnité forfaitaire de 40 € pour frais de recouvrement (art. L441-10 et D441-5 du Code de commerce).</p>`}
     ${reduced}
     ${S.insurance ? `<p><b>Assurance professionnelle :</b> ${f(S.insurance)}</p>` : ''}
     ${S.mediator ? `<p><b>Médiateur de la consommation :</b> ${f(S.mediator)}</p>` : ''}
@@ -297,7 +299,7 @@
   </rsm:ExchangedDocumentContext>
   <rsm:ExchangedDocument>
     <ram:ID>${x(inv.number)}</ram:ID>
-    <ram:TypeCode>${inv.kind === 'deposit' ? '386' : '380'}</ram:TypeCode>
+    <ram:TypeCode>${inv.kind === 'credit' ? '381' : inv.kind === 'deposit' ? '386' : '380'}</ram:TypeCode>
     <ram:IssueDateTime><udt:DateTimeString format="102">${dt(inv.issue_date)}</udt:DateTimeString></ram:IssueDateTime>
     <ram:IncludedNote><ram:Content>${x(inv.title)}</ram:Content></ram:IncludedNote>
   </rsm:ExchangedDocument>
@@ -327,7 +329,7 @@
         ${franchise ? '<ram:ExemptionReasonCode>VATEX-FR-FRANCHISE</ram:ExemptionReasonCode>' : ''}
         <ram:RateApplicablePercent>${rate}</ram:RateApplicablePercent>
       </ram:ApplicableTradeTax>
-      <ram:SpecifiedTradePaymentTerms>${inv.due_date ? `<ram:DueDateDateTime><udt:DateTimeString format="102">${dt(inv.due_date)}</udt:DateTimeString></ram:DueDateDateTime>` : '<ram:Description>Paiement à réception</ram:Description>'}</ram:SpecifiedTradePaymentTerms>
+      ${inv.kind === 'credit' ? '' : `<ram:SpecifiedTradePaymentTerms>${inv.due_date ? `<ram:DueDateDateTime><udt:DateTimeString format="102">${dt(inv.due_date)}</udt:DateTimeString></ram:DueDateDateTime>` : '<ram:Description>Paiement à réception</ram:Description>'}</ram:SpecifiedTradePaymentTerms>`}
       <ram:SpecifiedTradeSettlementHeaderMonetarySummation>
         <ram:LineTotalAmount>${a(inv.total_ht)}</ram:LineTotalAmount>
         <ram:TaxBasisTotalAmount>${a(inv.total_ht)}</ram:TaxBasisTotalAmount>
@@ -335,7 +337,8 @@
         <ram:GrandTotalAmount>${a(inv.total_ttc)}</ram:GrandTotalAmount>
         <ram:TotalPrepaidAmount>${a(inv.prepaid)}</ram:TotalPrepaidAmount>
         <ram:DuePayableAmount>${a(CD.invoiceDue(inv))}</ram:DuePayableAmount>
-      </ram:SpecifiedTradeSettlementHeaderMonetarySummation>
+      </ram:SpecifiedTradeSettlementHeaderMonetarySummation>${inv.kind === 'credit' && d.creditOfNumber ? `
+      <ram:InvoiceReferencedDocument><ram:IssuerAssignedID>${x(d.creditOfNumber)}</ram:IssuerAssignedID><ram:FormattedIssueDateTime><qdt:DateTimeString format="102">${dt(d.creditOfDate)}</qdt:DateTimeString></ram:FormattedIssueDateTime></ram:InvoiceReferencedDocument>` : ''}
     </ram:ApplicableHeaderTradeSettlement>
   </rsm:SupplyChainTradeTransaction>
 </rsm:CrossIndustryInvoice>

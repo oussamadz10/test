@@ -78,7 +78,7 @@
     }
     function route() {
         const [view, id] = location.hash.replace(/^#/, '').split('/');
-        ({ home: homeView, new: () => editorView(null), quotes: quotesView, quote: () => quoteView(id), invoices: invoicesView, invoice: () => invoiceView(id), edit: () => editQuote(id), requests: requestsView, request: () => requestView(id), page: pageView, prices: pricesView, settings: settingsView, billing: billingView }[view] || homeView)();
+        ({ home: homeView, new: () => editorView(null), quotes: quotesView, quote: () => quoteView(id), invoices: invoicesView, invoice: () => invoiceView(id), correct: () => correctView(id), edit: () => editQuote(id), requests: requestsView, request: () => requestView(id), page: pageView, prices: pricesView, settings: settingsView, billing: billingView }[view] || homeView)();
     }
     const busy = (btn, on, label) => { btn.disabled = on; if (on) { btn.dataset.h = btn.innerHTML; btn.innerHTML = '<span class="spin"></span> ' + CD.esc(label || ''); } else if (btn.dataset.h != null) btn.innerHTML = btn.dataset.h; else btn.textContent = label || ''; };
     const field = (label, input, hint) => el('div', { class: 'field' }, el('label', { class: 'f', text: label }), input, hint ? el('div', { class: 'hint', text: hint }) : null);
@@ -576,16 +576,16 @@
     }
 
     // ---------- factures ----------
-    const INV_PILL = { paid: 'ok', late: 'bad', issued: 'acc' };
-    const invState = (inv) => inv.status === 'paid' ? 'paid' : CD.invoiceLate(inv) ? 'late' : 'issued';
+    const INV_PILL = { paid: 'ok', late: 'bad', issued: 'acc', cancelled: 'bad', credit: '' };
+    const invState = (inv) => inv.kind === 'credit' ? 'credit' : inv.status === 'cancelled' ? 'cancelled' : inv.status === 'paid' ? 'paid' : CD.invoiceLate(inv) ? 'late' : 'issued';
     const isoDay = (dt) => new Date(dt.getTime() - dt.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
     const dayFr = (x) => x ? new Date(String(x).slice(0, 10) + 'T12:00:00').toLocaleDateString(CD.lang === 'ar' ? 'fr-FR' : CD.lang) : '';
     function invoiceItem(inv) {
         const st = invState(inv);
         return el('div', { class: 'list-item', onclick: () => { location.hash = 'invoice/' + inv.id; } },
             el('div', {}, el('div', { style: 'font-weight:700', text: inv.number + ' · ' + (inv.title || '') }),
-                el('div', { class: 'small muted', text: (inv.client_name || '—') + ' · ' + T(inv.kind === 'invoice' ? 'inv.full' : 'inv.' + inv.kind) + ' · ' + (st === 'paid' ? T('inv.paidOn', { date: dayFr(inv.paid_at) }) : T('inv.dueOn', { date: inv.due_date ? dayFr(inv.due_date) : T('inv.onReceipt') })) })),
-            el('div', { class: 'row' }, el('span', { class: 'pill ' + INV_PILL[st], text: T('inv.st.' + st) }), el('b', { text: eur(CD.invoiceDue(inv)) })));
+                el('div', { class: 'small muted', text: (inv.client_name || '—') + ' · ' + T(inv.kind === 'invoice' ? 'inv.full' : inv.kind === 'credit' ? 'inv.st.credit' : 'inv.' + inv.kind) + ' · ' + (st === 'credit' ? T('inv.creditFor', { number: (inv.data || {}).creditOfNumber || '' }) : st === 'cancelled' ? T('inv.st.cancelled') : st === 'paid' ? T('inv.paidOn', { date: dayFr(inv.paid_at) }) : T('inv.dueOn', { date: inv.due_date ? dayFr(inv.due_date) : T('inv.onReceipt') })) })),
+            el('div', { class: 'row' }, el('span', { class: 'pill ' + INV_PILL[st], text: T('inv.st.' + st) }), el('b', { style: st === 'cancelled' ? 'text-decoration:line-through;opacity:.6' : '', text: (st === 'credit' ? '− ' : '') + eur(CD.invoiceDue(inv)) })));
     }
     // Panneau « Facturer » d'un devis : facture complète, acompte ou solde
     async function invoicePanel(box, q) {
@@ -593,7 +593,7 @@
         let existing = [];
         try { existing = await CD.db('/invoices?quote_id=eq.' + q.id + '&select=*&order=created_at.asc'); } catch (e) { box.innerHTML = ''; box.append(el('div', { class: 'alert err', text: e.message })); return; }
         box.innerHTML = '';
-        const deposits = existing.filter((i) => i.kind === 'deposit');
+        const deposits = existing.filter((i) => i.kind === 'deposit' && i.status !== 'cancelled');
         const kind = select(deposits.length ? 'balance' : 'invoice', [['invoice', T('inv.full')], ['deposit', T('inv.deposit')], ['balance', T('inv.balance')]]);
         const pct = input(30, { type: 'number', min: 1, max: 99, step: 1 });
         const pctField = field(T('inv.pct'), pct);
@@ -621,7 +621,7 @@
                 deductions = deposits.map((i) => ({ number: i.number, ht: Number(i.total_ht), vat: Number(i.total_vat), ttc: Number(i.total_ttc) }));
                 prepaid = Math.round(depTotal * 100) / 100;
             }
-            if (kind.value !== 'deposit' && existing.some((i) => i.kind !== 'deposit') && !confirm(T('inv.already'))) return;
+            if (kind.value !== 'deposit' && existing.some((i) => ['invoice', 'balance'].includes(i.kind) && i.status !== 'cancelled') && !confirm(T('inv.already'))) return;
             const t = CD.totals(lines, rate);
             const days = Number(due.value), dueDate = days > 0 ? isoDay(new Date(Date.now() + days * 864e5)) : null;
             const body = {
@@ -640,7 +640,7 @@
     }
     async function lateInvoices(box) {
         try {
-            const list = await CD.db('/invoices?status=eq.issued&due_date=lt.' + isoDay(new Date()) + '&select=total_ttc,prepaid&limit=1000');
+            const list = await CD.db('/invoices?status=eq.issued&kind=neq.credit&due_date=lt.' + isoDay(new Date()) + '&select=total_ttc,prepaid&limit=1000');
             if (!list.length) return;
             const total = list.reduce((s, i) => s + CD.invoiceDue(i), 0);
             box.append(el('a', { class: 'alert err', href: '#invoices', style: 'display:flex;gap:8px;align-items:center;margin-bottom:14px;text-decoration:none' }, CD.icon('receipt'), T('inv.lateAlert', { n: list.length, total: eur(total) })));
@@ -655,14 +655,14 @@
             if (!list.length) { main.append(el('div', { class: 'card empty', text: T('inv.empty') })); return; }
             const month = isoDay(new Date()).slice(0, 7);
             let open = 0, late = 0, paidMonth = 0;
-            list.forEach((i) => { const st = invState(i), v = CD.invoiceDue(i); if (st !== 'paid') open += v; if (st === 'late') late += v; if (st === 'paid' && String(i.paid_at).slice(0, 7) === month) paidMonth += v; });
+            list.forEach((i) => { const st = invState(i), v = CD.invoiceDue(i); if (st === 'issued' || st === 'late') open += v; if (st === 'late') late += v; if (st === 'paid' && String(i.paid_at).slice(0, 7) === month) paidMonth += v; });
             const kpi = (k, v, cls) => el('div', { class: 'kpi' }, el('div', { class: 'muted small', text: k }), el('div', { class: 'v' + (cls ? ' ' + cls : ''), text: v }));
             const box = el('div', { class: 'list' });
             let filter = 'all';
             const draw = () => { box.innerHTML = ''; list.filter((i) => filter === 'all' || invState(i) === filter).forEach((i) => box.append(invoiceItem(i))); };
             const chip = (k, label) => el('button', { class: 'btn btn-sm ' + (k === filter ? 'btn-d' : 'btn-l'), type: 'button', text: label, onclick: (e) => { filter = k; e.target.parentNode.querySelectorAll('button').forEach((b) => { b.className = 'btn btn-sm ' + (b === e.target ? 'btn-d' : 'btn-l'); }); draw(); } });
             main.append(el('div', { class: 'kpis', style: 'grid-template-columns:repeat(3,1fr)' }, kpi(T('inv.toCollect'), eur(open)), kpi(T('inv.lateTotal'), eur(late), late ? 'bad' : ''), kpi(T('inv.paidMonth'), eur(paidMonth))),
-                el('div', { class: 'row', style: 'margin-bottom:12px' }, chip('all', T('inv.all')), chip('issued', T('inv.st.issued')), chip('late', T('inv.st.late')), chip('paid', T('inv.st.paid'))), box);
+                el('div', { class: 'row', style: 'margin-bottom:12px' }, chip('all', T('inv.all')), chip('issued', T('inv.st.issued')), chip('late', T('inv.st.late')), chip('paid', T('inv.st.paid')), chip('credit', T('inv.st.credit'))), box);
             draw();
         } catch (e) { main.lastChild.replaceWith(el('div', { class: 'alert err', text: e.message })); }
     }
@@ -687,7 +687,23 @@
             const PM_FR = { transfer: 'Virement', check: 'Chèque', cash: 'Espèces', card: 'Carte bancaire' };
             const method = select('Virement', Object.entries(PM_FR).map(([k, fr]) => [fr, T('pm.' + k)]));
             method.style.width = 'auto';
-            const payBox = st === 'paid'
+            const correct = el('button', { class: 'btn btn-bad btn-sm', onclick: async (e) => {
+                if (!confirm(T('inv.correctConfirm', { number: inv.number }))) return;
+                busy(e.currentTarget, true);
+                try {
+                    await CD.db('/invoices', { method: 'POST', body: { user_id: P.id, kind: 'credit', title: inv.title, data: { creditOf: inv.id } }, headers: { Prefer: 'return=representation' } });
+                    location.hash = 'correct/' + inv.id;
+                } catch (err) { toast(err.message); busy(e.currentTarget, false); }
+            } }, CD.icon('pencil'), T('inv.correct'));
+            let related = '';
+            if (st === 'cancelled') {
+                try {
+                    const cr = (await CD.db('/invoices?kind=eq.credit&data->>creditOf=eq.' + inv.id + '&select=id,number'))[0];
+                    related = el('div', { class: 'alert err no-print', style: 'margin-bottom:14px' }, T('inv.cancelledBy', { number: cr ? cr.number : '' }) + ' ',
+                        cr ? el('a', { href: '#invoice/' + cr.id, text: T('inv.seeCredit') }) : '', ' · ', el('a', { href: '#correct/' + inv.id, text: T('inv.newCorrected') }));
+                } catch (e) { /* lien facultatif */ }
+            } else if (st === 'credit') related = el('div', { class: 'alert info no-print', style: 'margin-bottom:14px' }, T('inv.creditFor', { number: (inv.data || {}).creditOfNumber || '' }) + ' ', el('a', { href: '#invoice/' + inv.data.creditOf, text: T('inv.seeInvoice') }));
+            const payBox = st === 'credit' || st === 'cancelled' ? '' : st === 'paid'
                 ? el('button', { class: 'btn btn-l btn-sm', onclick: async () => { await CD.db('/invoices?id=eq.' + id, { method: 'PATCH', body: { status: 'issued' } }); invoiceView(id); } }, T('inv.unpay'))
                 : el('div', { class: 'row', style: 'gap:6px' }, method, el('button', { class: 'btn btn-p btn-sm', onclick: async () => { await CD.db('/invoices?id=eq.' + id, { method: 'PATCH', body: { status: 'paid', paid_at: new Date().toISOString(), payment_method: method.value } }); toast(T('saved')); invoiceView(id); } }, CD.icon('check'), T('inv.markPaid')));
             // Fichier XML à enregistrer (pas à afficher) : il est destiné au logiciel du comptable
@@ -706,12 +722,73 @@
                 el('div', { class: 'row' }, el('span', { class: 'pill ' + INV_PILL[st], text: T('inv.st.' + st) }),
                     el('button', { class: 'btn btn-p btn-sm', onclick: () => { const o = document.title; document.title = 'Facture ' + inv.number; print(); setTimeout(() => { document.title = o; }, 500); } }, CD.icon('printer'), T('q.pdf')),
                     el('button', { class: 'btn btn-l btn-sm', onclick: () => sendPanel.classList.toggle('hidden') }, CD.icon('mail'), T('inv.send')),
-                    st !== 'paid' ? el('button', { class: 'btn btn-l btn-sm', onclick: () => remindPanel.classList.toggle('hidden') }, CD.icon('mail'), T('inv.remind')) : '',
+                    st === 'issued' || st === 'late' ? el('button', { class: 'btn btn-l btn-sm', onclick: () => remindPanel.classList.toggle('hidden') }, CD.icon('mail'), T('inv.remind')) : '',
                     el('button', { class: 'btn btn-l btn-sm', title: T('inv.xmlHint'), onclick: xml }, CD.icon('file'), T('inv.xml')),
-                    inv.quote_id ? el('a', { class: 'btn btn-g btn-sm', href: '#quote/' + inv.quote_id }, T('inv.seeQuote')) : '')),
-                sendPanel, remindPanel,
+                    inv.quote_id ? el('a', { class: 'btn btn-g btn-sm', href: '#quote/' + inv.quote_id }, T('inv.seeQuote')) : '',
+                    st === 'credit' || st === 'cancelled' ? '' : correct)),
+                related, sendPanel, remindPanel,
                 el('div', { class: 'card no-print row between', style: 'margin-bottom:14px;gap:10px' }, el('div', { class: 'small muted', text: T('inv.locked') + (inv.reminders ? ' · ' + T('inv.reminded', { n: inv.reminders, date: dayFr(inv.last_reminder_at) }) : '') }), payBox),
                 el('div', { html: CD.invoiceDoc(inv, { mark: docMark() }) }));
+        } catch (e) { main.innerHTML = ''; main.append(el('div', { class: 'alert err', text: e.message })); }
+    }
+
+    // Facture corrigée après un avoir : tout le contenu de l'ancienne facture, modifiable
+    async function correctView(oldId) {
+        const main = shell('invoices', el('div', { class: 'empty' }, el('span', { class: 'spin dk' })));
+        try {
+            const old = (await CD.db('/invoices?id=eq.' + oldId + '&select=*'))[0];
+            if (!old) throw new Error(T('q.notFound'));
+            const d = old.data || {}, franchise = P.vat_regime === 'franchise';
+            main.innerHTML = '';
+            const cName = input(old.client_name), cEmail = input(old.client_email, { type: 'email' }), cPhone = input(old.client_phone, { type: 'tel' }), cAddr = input(old.client_address), cSiren = input(old.client_siren, { inputmode: 'numeric', maxlength: 11 });
+            const title = input(old.title);
+            const vat = select(String(franchise ? 0 : d.vatRate || 20), franchise ? [['0', T('vat.franchise')]] : [['20', '20 %'], ['10', '10 %'], ['5.5', '5,5 %']]);
+            const dueDef = P.invoice_due_days == null ? 30 : Number(P.invoice_due_days);
+            const due = select(String([0, 15, 30, 45, 60].includes(dueDef) ? dueDef : 30), [['0', T('inv.onReceipt')], ['15', T('inv.days', { n: 15 })], ['30', T('inv.days', { n: 30 })], ['45', T('inv.days', { n: 45 })], ['60', T('inv.days', { n: 60 })]]);
+            const svc = input(old.service_date || isoDay(new Date()), { type: 'date' });
+            const lines = (d.lines || []).map((l) => Object.assign({}, l));
+            const tbody = el('div'), totals = el('div', { class: 'row', style: 'justify-content:flex-end;font-weight:700;margin-top:10px' });
+            const drawTotals = () => { const t = CD.totals(lines, franchise ? 0 : Number(vat.value)); totals.textContent = T('q.lineTotal') + ' : ' + eur(t.ht) + (franchise ? '' : ' · TTC : ' + eur(t.ttc)); };
+            const draw = () => {
+                tbody.innerHTML = '';
+                lines.forEach((l, i) => {
+                    const lab = input(l.label), q = input(l.qty, { type: 'number', step: 'any', min: 0, style: 'width:80px' }), u = input(l.unit, { style: 'width:70px' }), pu = input(l.unitPrice, { type: 'number', step: '0.01', style: 'width:110px' });
+                    lab.oninput = () => { l.label = lab.value; }; u.oninput = () => { l.unit = u.value; };
+                    q.oninput = () => { l.qty = Number(q.value) || 0; drawTotals(); }; pu.oninput = () => { l.unitPrice = Number(pu.value) || 0; drawTotals(); };
+                    tbody.append(el('div', { class: 'row', style: 'gap:6px;flex-wrap:nowrap;margin-bottom:6px' }, lab, q, u, pu,
+                        el('button', { class: 'btn btn-g btn-sm', type: 'button', 'aria-label': T('remove'), onclick: () => { lines.splice(i, 1); draw(); } }, CD.icon('x'))));
+                });
+                drawTotals();
+            };
+            vat.onchange = drawTotals;
+            const go = el('button', { class: 'btn btn-p btn-lg', type: 'button' }, CD.icon('receipt'), T('inv.issueCorrected'));
+            main.append(el('h1', { text: T('inv.correctTitle', { number: old.number }) }),
+                el('div', { class: 'alert info', style: 'margin-bottom:14px', text: T('inv.correctHint', { number: old.number }) }),
+                el('div', { class: 'card', style: 'margin-bottom:16px' }, el('h3', { text: T('q.client') }),
+                    el('div', { class: 'grid g2' }, field(T('f.clientName'), cName), field(T('f.email'), cEmail), field(T('f.phone'), cPhone), field(T('f.clientAddress'), cAddr), field(T('inv.siren'), cSiren, T('inv.sirenHint')))),
+                el('div', { class: 'card', style: 'margin-bottom:16px' }, field(T('q.title'), title),
+                    el('label', { class: 'f', text: T('q.lines') + ' — ' + [T('q.label'), T('q.qty'), T('q.unit'), T('q.pu')].join(' · ') }), tbody,
+                    el('button', { class: 'btn btn-l btn-sm', type: 'button', onclick: () => { lines.push({ label: '', qty: 1, unit: 'u', unitPrice: 0 }); draw(); } }, CD.icon('plus'), T('q.addLine')), totals,
+                    el('div', { class: 'grid g3', style: 'margin-top:12px' }, field('TVA', vat), field(T('inv.dueDays'), due), field(T('inv.serviceDate'), svc))),
+                el('p', { class: 'hint', text: T('inv.issueWarn') }),
+                el('div', { class: 'row' }, go, el('a', { class: 'btn btn-g', href: '#invoices', text: T('inv.later') })));
+            draw();
+            go.onclick = async () => {
+                const clean = lines.filter((l) => String(l.label || '').trim() && Number(l.qty) > 0);
+                if (!clean.length) return toast(T('q.noLines'));
+                const rate = franchise ? 0 : Number(vat.value), t = CD.totals(clean, rate);
+                const days = Number(due.value);
+                const prepaid = old.kind === 'balance' ? Number(old.prepaid) || 0 : 0;
+                busy(go, true);
+                try {
+                    const r = await CD.db('/invoices', { method: 'POST', headers: { Prefer: 'return=representation' }, body: {
+                        user_id: P.id, quote_id: old.quote_id, kind: old.kind, due_date: days > 0 ? isoDay(new Date(Date.now() + days * 864e5)) : null, service_date: svc.value || null,
+                        client_name: cName.value.trim(), client_email: cEmail.value.trim(), client_phone: cPhone.value.trim(), client_address: cAddr.value.trim(), client_siren: cSiren.value.replace(/\s/g, ''),
+                        title: title.value.trim(), total_ht: t.ht, total_vat: franchise ? 0 : t.vat, total_ttc: franchise ? t.ht : t.ttc, prepaid,
+                        data: { lines: clean, vatRate: rate, quoteNumber: d.quoteNumber, depositPct: d.depositPct || null, deductions: old.kind === 'balance' ? d.deductions || [] : [], replaces: old.number, seller: CD.sellerSnapshot(P) } } });
+                    location.hash = 'invoice/' + r[0].id;
+                } catch (e) { toast(e.message); busy(go, false); }
+            };
         } catch (e) { main.innerHTML = ''; main.append(el('div', { class: 'alert err', text: e.message })); }
     }
 
