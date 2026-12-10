@@ -60,10 +60,10 @@
     }
 
     // ---------- coquille ----------
-    const NAV = [['home', 'home', 'nav.home'], ['new', 'plus', 'nav.new'], ['quotes', 'file', 'nav.quotes'], ['requests', 'inbox', 'nav.requests'], ['page', 'link', 'nav.page'], ['prices', 'tag', 'nav.prices'], ['settings', 'settings', 'nav.settings'], ['billing', 'card', 'nav.billing']];
+    const NAV = [['home', 'home', 'nav.home'], ['new', 'plus', 'nav.new'], ['quotes', 'file', 'nav.quotes'], ['invoices', 'receipt', 'nav.invoices'], ['requests', 'inbox', 'nav.requests'], ['page', 'link', 'nav.page'], ['prices', 'tag', 'nav.prices'], ['settings', 'settings', 'nav.settings'], ['billing', 'card', 'nav.billing']];
     function shell(active, ...content) {
         root.innerHTML = '';
-        const side = el('nav', { class: 'side no-print' }, NAV.map(([k, ic, t]) => el('a', { href: '#' + k, class: (active === k ? 'on' : '') + (k === 'prices' || k === 'billing' ? ' m-hide' : '') }, CD.icon(ic), el('span', { class: k === 'settings' || k === 'billing' || k === 'page' || k === 'prices' ? 't2' : '', text: T(t) }),
+        const side = el('nav', { class: 'side no-print' }, NAV.map(([k, ic, t]) => el('a', { href: '#' + k, class: (active === k ? 'on' : '') + (k === 'prices' || k === 'billing' || k === 'invoices' ? ' m-hide' : '') }, CD.icon(ic), el('span', { class: k === 'settings' || k === 'billing' || k === 'page' || k === 'prices' ? 't2' : '', text: T(t) }),
             k === 'requests' ? el('span', { class: 'badge' + (newRequests ? '' : ' hidden'), id: 'badge-req', text: newRequests }) : null)));
         const main = el('main', { class: 'main' }, accessBanner(), ...content);
         root.append(el('div', { class: 'app-shell' }, side, main));
@@ -78,7 +78,7 @@
     }
     function route() {
         const [view, id] = location.hash.replace(/^#/, '').split('/');
-        ({ home: homeView, new: () => editorView(null), quotes: quotesView, quote: () => quoteView(id), edit: () => editQuote(id), requests: requestsView, request: () => requestView(id), page: pageView, prices: pricesView, settings: settingsView, billing: billingView }[view] || homeView)();
+        ({ home: homeView, new: () => editorView(null), quotes: quotesView, quote: () => quoteView(id), invoices: invoicesView, invoice: () => invoiceView(id), edit: () => editQuote(id), requests: requestsView, request: () => requestView(id), page: pageView, prices: pricesView, settings: settingsView, billing: billingView }[view] || homeView)();
     }
     const busy = (btn, on, label) => { btn.disabled = on; if (on) { btn.dataset.h = btn.innerHTML; btn.innerHTML = '<span class="spin"></span> ' + CD.esc(label || ''); } else if (btn.dataset.h != null) btn.innerHTML = btn.dataset.h; else btn.textContent = label || ''; };
     const field = (label, input, hint) => el('div', { class: 'field' }, el('label', { class: 'f', text: label }), input, hint ? el('div', { class: 'hint', text: hint }) : null);
@@ -245,7 +245,9 @@
         const dash = el('div', { class: 'card dash', style: 'margin-bottom:18px' });
         const recent = el('div', { class: 'card' }, el('h3', { text: T('home.recent') }), el('div', { class: 'empty' }, el('span', { class: 'spin dk' })));
         const review = el('div');
-        main.append(dash, review, refTeaser(), recent);
+        const lateBox = el('div');
+        main.append(lateBox, dash, review, refTeaser(), recent);
+        lateInvoices(lateBox);
         dashboard(dash);
         try {
             const month = new Date().toISOString().slice(0, 7);
@@ -515,7 +517,7 @@
     // ---------- liste et affichage des devis ----------
     async function quotesView() {
         const box = el('div', { class: 'card' }, el('div', { class: 'empty' }, el('span', { class: 'spin dk' })));
-        shell('quotes', el('div', { class: 'row between' }, el('h1', { text: T('nav.quotes') }), el('a', { class: 'btn btn-p', href: '#new' }, CD.icon('plus'), T('nav.new'))), box);
+        shell('quotes', el('div', { class: 'row between' }, el('h1', { text: T('nav.quotes') }), el('div', { class: 'row' }, el('a', { class: 'btn btn-l', href: '#invoices' }, CD.icon('receipt'), T('nav.invoices')), el('a', { class: 'btn btn-p', href: '#new' }, CD.icon('plus'), T('nav.new')))), box);
         try {
             const qs = await CD.db('/quotes?select=id,number,title,client_name,total_ht,status,created_at&order=created_at.desc&limit=200');
             box.innerHTML = '';
@@ -548,12 +550,14 @@
                     el('a', { class: 'btn btn-l btn-sm', href: mail, onclick: markSent }, CD.icon('mail'), 'Email'),
                     el('a', { class: 'btn btn-l btn-sm', href: 'https://wa.me/' + (phone.startsWith('0') ? '33' + phone.slice(1) : phone.replace('+', '')) + '?text=' + encodeURIComponent(msg), target: '_blank', rel: 'noopener', onclick: markSent }, CD.icon('phone'), 'WhatsApp'),
                     el('a', { class: 'btn btn-l btn-sm', href: 'sms:' + phone + '?&body=' + encodeURIComponent(msg), onclick: markSent }, CD.icon('mail'), 'SMS')));
+            const invPanel = el('div', { class: 'card no-print hidden', style: 'margin-bottom:14px' });
+            const invBtn = el('button', { class: 'btn btn-d btn-sm', onclick: () => { invPanel.classList.toggle('hidden'); if (!invPanel.dataset.on) { invPanel.dataset.on = '1'; invoicePanel(invPanel, q); } } }, CD.icon('receipt'), T('inv.create'));
             const signBtn = link && !q.signed_at && !q.declined_at ? el('button', { class: 'btn btn-d btn-sm', onclick: () => sharePanel.classList.toggle('hidden') }, CD.icon('pencil'), T('q.sendSign')) : '';
             main.append(el('div', { class: 'row between no-print', style: 'margin-bottom:14px' },
                 el('a', { class: 'btn btn-g btn-sm', href: '#quotes' }, CD.icon('back', 'flip'), T('nav.quotes')),
                 el('div', { class: 'row' }, st,
                     el('button', { class: 'btn btn-p btn-sm', onclick: () => { const o = document.title; document.title = 'Devis ' + q.number; print(); setTimeout(() => { document.title = o; }, 500); } }, CD.icon('printer'), T('q.pdf')),
-                    signBtn,
+                    signBtn, invBtn,
                     el('a', { class: 'btn btn-l btn-sm', href: mail, onclick: markSent }, CD.icon('mail'), T('q.send')),
                     q.signed_at ? '' : el('a', { class: 'btn btn-l btn-sm', href: '#edit/' + id }, CD.icon('pencil'), T('q.editBtn')),
                     el('button', { class: 'btn btn-l btn-sm', onclick: async () => {
@@ -562,12 +566,145 @@
                         const s = await CD.db('/quotes', { method: 'POST', body: c, headers: { Prefer: 'return=representation' } }); location.hash = 'quote/' + s[0].id;
                     } }, CD.icon('copy'), T('q.duplicate')),
                     q.signed_at ? '' : el('button', { class: 'btn btn-bad btn-sm', 'aria-label': T('q.delete'), onclick: async () => { if (!confirm(T('q.confirmDelete'))) return; await CD.db('/quotes?id=eq.' + id, { method: 'DELETE' }); location.hash = 'quotes'; } }, CD.icon('trash')))),
-                sharePanel,
+                sharePanel, invPanel,
                 q.signed_at ? el('div', { class: 'alert ok no-print' }, CD.icon('check'), ' ', T('q.signedOn', { date: new Date(q.signed_at).toLocaleString(CD.lang === 'ar' ? 'fr-FR' : CD.lang), name: q.signed_name })) : '',
                 q.declined_at ? el('div', { class: 'alert err no-print', text: T('q.declinedOn', { date: new Date(q.declined_at).toLocaleDateString('fr-FR') }) + (q.decline_reason ? ' — « ' + q.decline_reason + ' »' : '') }) : '',
                 (!P.siret || !P.address || !P.insurance) ? el('div', { class: 'alert info no-print' }, T('q.missingInfo') + ' ', el('a', { href: '#settings', text: T('nav.settings') })) : '',
                 docMark() ? el('div', { class: 'alert info no-print' }, T('wm.why', { wm: docMark(), how: P.siret_verified ? T('wm.howPlan') : T('wm.howSiret') }) + ' ', el('a', { href: P.siret_verified ? '#billing' : '#settings', text: P.siret_verified ? T('nav.billing') : T('nav.settings') })) : '',
                 el('div', { html: devisDoc(q) }));
+        } catch (e) { main.innerHTML = ''; main.append(el('div', { class: 'alert err', text: e.message })); }
+    }
+
+    // ---------- factures ----------
+    const INV_PILL = { paid: 'ok', late: 'bad', issued: 'acc' };
+    const invState = (inv) => inv.status === 'paid' ? 'paid' : CD.invoiceLate(inv) ? 'late' : 'issued';
+    const isoDay = (dt) => new Date(dt.getTime() - dt.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    const dayFr = (x) => x ? new Date(String(x).slice(0, 10) + 'T12:00:00').toLocaleDateString(CD.lang === 'ar' ? 'fr-FR' : CD.lang) : '';
+    function invoiceItem(inv) {
+        const st = invState(inv);
+        return el('div', { class: 'list-item', onclick: () => { location.hash = 'invoice/' + inv.id; } },
+            el('div', {}, el('div', { style: 'font-weight:700', text: inv.number + ' · ' + (inv.title || '') }),
+                el('div', { class: 'small muted', text: (inv.client_name || '—') + ' · ' + T(inv.kind === 'invoice' ? 'inv.full' : 'inv.' + inv.kind) + ' · ' + (st === 'paid' ? T('inv.paidOn', { date: dayFr(inv.paid_at) }) : T('inv.dueOn', { date: inv.due_date ? dayFr(inv.due_date) : T('inv.onReceipt') })) })),
+            el('div', { class: 'row' }, el('span', { class: 'pill ' + INV_PILL[st], text: T('inv.st.' + st) }), el('b', { text: eur(CD.invoiceDue(inv)) })));
+    }
+    // Panneau « Facturer » d'un devis : facture complète, acompte ou solde
+    async function invoicePanel(box, q) {
+        box.append(el('div', { class: 'empty' }, el('span', { class: 'spin dk' })));
+        let existing = [];
+        try { existing = await CD.db('/invoices?quote_id=eq.' + q.id + '&select=*&order=created_at.asc'); } catch (e) { box.innerHTML = ''; box.append(el('div', { class: 'alert err', text: e.message })); return; }
+        box.innerHTML = '';
+        const deposits = existing.filter((i) => i.kind === 'deposit');
+        const kind = select(deposits.length ? 'balance' : 'invoice', [['invoice', T('inv.full')], ['deposit', T('inv.deposit')], ['balance', T('inv.balance')]]);
+        const pct = input(30, { type: 'number', min: 1, max: 99, step: 1 });
+        const pctField = field(T('inv.pct'), pct);
+        const dueDef = P.invoice_due_days == null ? 30 : Number(P.invoice_due_days);
+        const due = select(String([0, 15, 30, 45, 60].includes(dueDef) ? dueDef : 30), [['0', T('inv.onReceipt')], ['15', T('inv.days', { n: 15 })], ['30', T('inv.days', { n: 30 })], ['45', T('inv.days', { n: 45 })], ['60', T('inv.days', { n: 60 })]]);
+        const svc = input(isoDay(new Date()), { type: 'date' });
+        const go = el('button', { class: 'btn btn-p', type: 'button' }, CD.icon('receipt'), T('inv.issue'));
+        const depTotal = deposits.reduce((s, i) => s + (Number(i.total_ttc) || 0), 0);
+        const sync = () => { pctField.style.display = kind.value === 'deposit' ? '' : 'none'; };
+        kind.onchange = sync; sync();
+        if (existing.length) box.append(el('label', { class: 'f', text: T('inv.existing') }), el('div', { class: 'list', style: 'margin-bottom:12px' }, existing.map(invoiceItem)));
+        box.append(el('div', { class: 'grid g2' }, field(T('inv.create'), kind), pctField, field(T('inv.dueDays'), due), field(T('inv.serviceDate'), svc)),
+            deposits.length ? el('p', { class: 'hint', text: T('inv.depositsDone', { total: eur(depTotal) }) }) : '',
+            el('p', { class: 'hint', text: T('inv.issueWarn') }), go);
+        go.onclick = async () => {
+            const d = q.data || {}, franchise = P.vat_regime === 'franchise', rate = franchise ? 0 : Number(d.vatRate) || 0;
+            let lines = (d.lines || []).map((l) => ({ label: l.label, qty: Number(l.qty) || 0, unit: l.unit || '', unitPrice: Number(l.unitPrice) || 0, kind: l.kind }));
+            let deductions = [], prepaid = 0;
+            if (kind.value === 'deposit') {
+                const p = Number(pct.value);
+                if (!(p >= 1 && p <= 99)) return toast(T('inv.pctBad'));
+                const base = CD.totals(lines, rate).ht;
+                lines = [{ label: "Acompte de " + p + " % sur le devis " + q.number + (q.title ? ' – ' + q.title : ''), qty: 1, unit: '', unitPrice: Math.round(base * p) / 100, kind: 'deposit' }];
+            } else if (kind.value === 'balance') {
+                deductions = deposits.map((i) => ({ number: i.number, ht: Number(i.total_ht), vat: Number(i.total_vat), ttc: Number(i.total_ttc) }));
+                prepaid = Math.round(depTotal * 100) / 100;
+            }
+            if (kind.value !== 'deposit' && existing.some((i) => i.kind !== 'deposit') && !confirm(T('inv.already'))) return;
+            const t = CD.totals(lines, rate);
+            const days = Number(due.value), dueDate = days > 0 ? isoDay(new Date(Date.now() + days * 864e5)) : null;
+            const body = {
+                user_id: P.id, quote_id: q.id, kind: kind.value, due_date: dueDate, service_date: svc.value || null,
+                client_name: q.client_name || '', client_email: q.client_email || '', client_phone: q.client_phone || '', client_address: q.client_address || '',
+                title: q.title || '', total_ht: t.ht, total_vat: franchise ? 0 : t.vat, total_ttc: franchise ? t.ht : t.ttc, prepaid,
+                data: { lines, vatRate: rate, quoteNumber: q.number, depositPct: kind.value === 'deposit' ? Number(pct.value) : null, deductions, seller: CD.sellerSnapshot(P) }
+            };
+            busy(go, true);
+            try {
+                const r = await CD.db('/invoices', { method: 'POST', body, headers: { Prefer: 'return=representation' } });
+                if (q.status !== 'accepted' && !q.declined_at) CD.db('/quotes?id=eq.' + q.id, { method: 'PATCH', body: { status: 'accepted' } }).catch(() => {});
+                location.hash = 'invoice/' + r[0].id;
+            } catch (e) { toast(e.message); busy(go, false); }
+        };
+    }
+    async function lateInvoices(box) {
+        try {
+            const list = await CD.db('/invoices?status=eq.issued&due_date=lt.' + isoDay(new Date()) + '&select=total_ttc,prepaid&limit=1000');
+            if (!list.length) return;
+            const total = list.reduce((s, i) => s + CD.invoiceDue(i), 0);
+            box.append(el('a', { class: 'alert err', href: '#invoices', style: 'display:flex;gap:8px;align-items:center;margin-bottom:14px;text-decoration:none' }, CD.icon('receipt'), T('inv.lateAlert', { n: list.length, total: eur(total) })));
+        } catch (e) { /* table absente : rien à afficher */ }
+    }
+    async function invoicesView() {
+        const main = shell('invoices', el('div', { class: 'row between' }, el('h1', { text: T('nav.invoices') }), el('a', { class: 'btn btn-l btn-sm', href: '#quotes' }, CD.icon('file'), T('nav.quotes'))),
+            el('div', { class: 'empty' }, el('span', { class: 'spin dk' })));
+        try {
+            const list = await CD.db('/invoices?select=*&order=created_at.desc&limit=500');
+            main.lastChild.remove();
+            if (!list.length) { main.append(el('div', { class: 'card empty', text: T('inv.empty') })); return; }
+            const month = isoDay(new Date()).slice(0, 7);
+            let open = 0, late = 0, paidMonth = 0;
+            list.forEach((i) => { const st = invState(i), v = CD.invoiceDue(i); if (st !== 'paid') open += v; if (st === 'late') late += v; if (st === 'paid' && String(i.paid_at).slice(0, 7) === month) paidMonth += v; });
+            const kpi = (k, v, cls) => el('div', { class: 'kpi' }, el('div', { class: 'muted small', text: k }), el('div', { class: 'v' + (cls ? ' ' + cls : ''), text: v }));
+            const box = el('div', { class: 'list' });
+            let filter = 'all';
+            const draw = () => { box.innerHTML = ''; list.filter((i) => filter === 'all' || invState(i) === filter).forEach((i) => box.append(invoiceItem(i))); };
+            const chip = (k, label) => el('button', { class: 'btn btn-sm ' + (k === filter ? 'btn-d' : 'btn-l'), type: 'button', text: label, onclick: (e) => { filter = k; e.target.parentNode.querySelectorAll('button').forEach((b) => { b.className = 'btn btn-sm ' + (b === e.target ? 'btn-d' : 'btn-l'); }); draw(); } });
+            main.append(el('div', { class: 'kpis', style: 'grid-template-columns:repeat(3,1fr)' }, kpi(T('inv.toCollect'), eur(open)), kpi(T('inv.lateTotal'), eur(late), late ? 'bad' : ''), kpi(T('inv.paidMonth'), eur(paidMonth))),
+                el('div', { class: 'row', style: 'margin-bottom:12px' }, chip('all', T('inv.all')), chip('issued', T('inv.st.issued')), chip('late', T('inv.st.late')), chip('paid', T('inv.st.paid'))), box);
+            draw();
+        } catch (e) { main.lastChild.replaceWith(el('div', { class: 'alert err', text: e.message })); }
+    }
+    async function invoiceView(id) {
+        const main = shell('invoices', el('div', { class: 'empty' }, el('span', { class: 'spin dk' })));
+        try {
+            const inv = (await CD.db('/invoices?id=eq.' + id + '&select=*'))[0];
+            if (!inv) throw new Error(T('q.notFound'));
+            main.innerHTML = '';
+            const st = invState(inv), due = CD.invoiceDue(inv);
+            const vars = { name: inv.client_name || '', number: inv.number, title: inv.title, total: eur(due), company: (inv.data.seller || {}).company_name || P.company_name, date: inv.due_date ? dayFr(inv.due_date) : '',
+                due: inv.due_date ? T('inv.dueText.date', { date: dayFr(inv.due_date) }) : T('inv.dueText.receipt') };
+            const phone = String(inv.client_phone || '').replace(/[^\d+]/g, ''), wa = phone.startsWith('0') ? '33' + phone.slice(1) : phone.replace('+', '');
+            const channels = (msg, subject, onUse) => el('div', { class: 'row', style: 'margin-top:10px' },
+                el('a', { class: 'btn btn-l btn-sm', href: 'mailto:' + encodeURIComponent(inv.client_email || '') + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(msg), onclick: onUse }, CD.icon('mail'), 'Email'),
+                phone ? el('a', { class: 'btn btn-l btn-sm', href: 'https://wa.me/' + wa + '?text=' + encodeURIComponent(msg), target: '_blank', rel: 'noopener', onclick: onUse }, CD.icon('phone'), 'WhatsApp') : '',
+                phone ? el('a', { class: 'btn btn-l btn-sm', href: 'sms:' + phone + '?&body=' + encodeURIComponent(msg), onclick: onUse }, CD.icon('mail'), 'SMS') : '');
+            const sendPanel = el('div', { class: 'card no-print hidden', style: 'margin-bottom:14px' }, el('p', { class: 'hint', text: T('q.pdf') + ' → ' + T('inv.send') }), channels(T('inv.mailBody', vars), 'Facture ' + inv.number + ' – ' + vars.company));
+            const remindPanel = el('div', { class: 'card no-print hidden', style: 'margin-bottom:14px' }, channels(T('inv.remindBody', vars), 'Relance – facture ' + inv.number, () => {
+                CD.db('/invoices?id=eq.' + id, { method: 'PATCH', body: { reminders: (inv.reminders || 0) + 1, last_reminder_at: new Date().toISOString() } }).catch(() => {});
+            }));
+            const PM_FR = { transfer: 'Virement', check: 'Chèque', cash: 'Espèces', card: 'Carte bancaire' };
+            const method = select('Virement', Object.entries(PM_FR).map(([k, fr]) => [fr, T('pm.' + k)]));
+            method.style.width = 'auto';
+            const payBox = st === 'paid'
+                ? el('button', { class: 'btn btn-l btn-sm', onclick: async () => { await CD.db('/invoices?id=eq.' + id, { method: 'PATCH', body: { status: 'issued' } }); invoiceView(id); } }, T('inv.unpay'))
+                : el('div', { class: 'row', style: 'gap:6px' }, method, el('button', { class: 'btn btn-p btn-sm', onclick: async () => { await CD.db('/invoices?id=eq.' + id, { method: 'PATCH', body: { status: 'paid', paid_at: new Date().toISOString(), payment_method: method.value } }); toast(T('saved')); invoiceView(id); } }, CD.icon('check'), T('inv.markPaid')));
+            const xml = () => {
+                const blob = new Blob([CD.facturX(inv)], { type: 'application/xml' }), a = el('a', { href: URL.createObjectURL(blob), download: inv.number + '_factur-x.xml' });
+                document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+            };
+            main.append(el('div', { class: 'row between no-print', style: 'margin-bottom:14px' },
+                el('a', { class: 'btn btn-g btn-sm', href: '#invoices' }, CD.icon('back', 'flip'), T('nav.invoices')),
+                el('div', { class: 'row' }, el('span', { class: 'pill ' + INV_PILL[st], text: T('inv.st.' + st) }),
+                    el('button', { class: 'btn btn-p btn-sm', onclick: () => { const o = document.title; document.title = 'Facture ' + inv.number; print(); setTimeout(() => { document.title = o; }, 500); } }, CD.icon('printer'), T('q.pdf')),
+                    el('button', { class: 'btn btn-l btn-sm', onclick: () => sendPanel.classList.toggle('hidden') }, CD.icon('mail'), T('inv.send')),
+                    st !== 'paid' ? el('button', { class: 'btn btn-l btn-sm', onclick: () => remindPanel.classList.toggle('hidden') }, CD.icon('mail'), T('inv.remind')) : '',
+                    el('button', { class: 'btn btn-l btn-sm', title: T('inv.xmlHint'), onclick: xml }, CD.icon('file'), T('inv.xml')),
+                    inv.quote_id ? el('a', { class: 'btn btn-g btn-sm', href: '#quote/' + inv.quote_id }, T('inv.seeQuote')) : '')),
+                sendPanel, remindPanel,
+                el('div', { class: 'card no-print row between', style: 'margin-bottom:14px;gap:10px' }, el('div', { class: 'small muted', text: T('inv.locked') + (inv.reminders ? ' · ' + T('inv.reminded', { n: inv.reminders, date: dayFr(inv.last_reminder_at) }) : '') }), payBox),
+                el('div', { html: CD.invoiceDoc(inv, { mark: docMark() }) }));
         } catch (e) { main.innerHTML = ''; main.append(el('div', { class: 'alert err', text: e.message })); }
     }
 
@@ -690,6 +827,7 @@
             sec(T('set.pricing'), el('p', { class: 'hint', text: T('set.pricingHint') }), el('div', { class: 'grid g3' }, field(T('f.hourly'), mk('hourly_rate', { type: 'number', min: 0, step: '0.5', placeholder: 'IA' })),
                 field(T('f.travel'), mk('travel_fee', { type: 'number', min: 0, placeholder: 'IA' })), field(T('f.radius'), mk('service_radius_km', { type: 'number', min: 1 })))),
             sec(T('set.quotes'), el('div', { class: 'grid g2' }, field(T('q.validity'), mk('quote_validity_days', { type: 'number', min: 1 })), field(T('f.mediator'), mk('mediator'), T('f.mediatorHint'))), field(T('f.terms'), terms)),
+            sec(T('set.invoices'), el('div', { class: 'grid g2' }, field(T('f.iban'), mk('iban', { autocomplete: 'off', placeholder: 'FR76 …' })), field(T('f.dueDays'), mk('invoice_due_days', { type: 'number', min: 0, max: 60 }), T('f.dueDaysHint')))),
             el('div', { class: 'row' }, save),
             sec(T('set.account'), el('div', { class: 'row' },
                 el('a', { class: 'btn btn-l', href: REVIEW_URL, target: '_blank', rel: 'noopener' }, CD.icon('star'), T('rv.settings')),
@@ -702,7 +840,8 @@
             busy(save, true);
             const n = (v) => v === '' ? null : Number(v);
             const body = { legal_form: form.value, vat_regime: vat.value, default_vat_rate: Number(vatRate.value), trades: trades.get(), payment_terms: terms.value.trim() };
-            ['company_name', 'siret', 'rcs_rm', 'vat_number', 'insurance', 'address', 'postal_code', 'city', 'phone', 'contact_email', 'website', 'mediator'].forEach((k) => { body[k] = F[k].value.trim(); });
+            ['company_name', 'siret', 'rcs_rm', 'vat_number', 'insurance', 'address', 'postal_code', 'city', 'phone', 'contact_email', 'website', 'mediator', 'iban'].forEach((k) => { body[k] = F[k].value.trim(); });
+            body.invoice_due_days = Math.min(60, Math.max(0, parseInt(F.invoice_due_days.value, 10) || 0));
             body.hourly_rate = n(F.hourly_rate.value); body.travel_fee = n(F.travel_fee.value);
             body.service_radius_km = n(F.service_radius_km.value) || 50; body.quote_validity_days = n(F.quote_validity_days.value) || 30;
             try { await CD.db('/profiles?id=eq.' + P.id, { method: 'PATCH', body }); Object.assign(P, body); toast(T('saved')); }

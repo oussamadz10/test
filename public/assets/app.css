@@ -180,3 +180,5 @@ a.refcard:hover{border-color:var(--acc,#ea580c)}
 .or::before,.or::after{content:"";flex:1;height:1px;background:var(--line,#e2e8f0)}
 .rvcard .refic{flex:none}
 @media (max-width:640px){.rvcard{flex-direction:column;align-items:stretch}.rvcard>.row:last-child{justify-content:flex-start}}
+.kpi .v.bad{color:var(--bad)}
+.devis .paidstamp{display:inline-block;margin:10px 0 0;padding:6px 12px;border:2px solid #15803d;color:#15803d;border-radius:8px;font-weight:800;letter-spacing:.04em;transform:rotate(-2deg)}

@@ -51,7 +51,7 @@
         return e;
     };
     // ---------- icônes (traits fins, style Lucide) ----------
-    CD.ICONS = {"home": "<path d=\"M3 10.5 12 3l9 7.5\"/><path d=\"M5 9.5V21h14V9.5\"/><path d=\"M10 21v-6h4v6\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "file": "<path d=\"M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z\"/><path d=\"M14 3v5h5M9 13h6M9 17h6\"/>", "inbox": "<path d=\"M22 12h-6l-2 3h-4l-2-3H2\"/><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"/>", "link": "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>", "settings": "<path d=\"M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6\"/>", "card": "<rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M2 10h20M6 15h4\"/>", "sparkles": "<path d=\"M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z\"/><path d=\"M19 15v4M17 17h4\"/>", "x": "<path d=\"M18 6 6 18M6 6l12 12\"/>", "back": "<path d=\"M19 12H5M12 19l-7-7 7-7\"/>", "printer": "<path d=\"M6 9V3h12v6\"/><rect x=\"3\" y=\"9\" width=\"18\" height=\"8\" rx=\"2\"/><path d=\"M6 14h12v7H6z\"/>", "mail": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"m3 7 9 6 9-6\"/>", "pencil": "<path d=\"M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z\"/>", "trash": "<path d=\"M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6\"/>", "phone": "<path d=\"M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z\"/>", "camera": "<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/>", "image": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-5-5L5 21\"/>", "check": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m8 12 3 3 5-6\"/>", "wrench": "<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z\"/>", "building": "<rect x=\"4\" y=\"2\" width=\"16\" height=\"20\" rx=\"1\"/><path d=\"M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01\"/>", "phone-app": "<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\"/><path d=\"M11 18h2\"/>", "globe": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M2 12h20M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10z\"/>", "copy": "<rect x=\"9\" y=\"9\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1\"/>", "mic": "<rect x=\"9\" y=\"2\" width=\"6\" height=\"12\" rx=\"3\"/><path d=\"M19 10v1a7 7 0 0 1-14 0v-1M12 18v4M8 22h8\"/>", "stop": "<rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\"/>", "tag": "<path d=\"M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.2\"/>", "chart": "<path d=\"M3 3v18h18\"/><path d=\"M7 16v-4M12 16V8M17 16v-7\"/>", "lock": "<rect x=\"4\" y=\"11\" width=\"16\" height=\"10\" rx=\"2\"/><path d=\"M8 11V7a4 4 0 0 1 8 0v4\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/>", "bookmark": "<path d=\"M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z\"/><path d=\"M12 7v6M9 10h6\"/>", "star": "<path d=\"M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z\"/>", "gift": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\"/><path d=\"M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5\"/>"};
+    CD.ICONS = {"home": "<path d=\"M3 10.5 12 3l9 7.5\"/><path d=\"M5 9.5V21h14V9.5\"/><path d=\"M10 21v-6h4v6\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "file": "<path d=\"M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z\"/><path d=\"M14 3v5h5M9 13h6M9 17h6\"/>", "inbox": "<path d=\"M22 12h-6l-2 3h-4l-2-3H2\"/><path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"/>", "link": "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>", "settings": "<path d=\"M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6\"/>", "card": "<rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\"/><path d=\"M2 10h20M6 15h4\"/>", "sparkles": "<path d=\"M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z\"/><path d=\"M19 15v4M17 17h4\"/>", "x": "<path d=\"M18 6 6 18M6 6l12 12\"/>", "back": "<path d=\"M19 12H5M12 19l-7-7 7-7\"/>", "printer": "<path d=\"M6 9V3h12v6\"/><rect x=\"3\" y=\"9\" width=\"18\" height=\"8\" rx=\"2\"/><path d=\"M6 14h12v7H6z\"/>", "mail": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"m3 7 9 6 9-6\"/>", "pencil": "<path d=\"M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z\"/>", "trash": "<path d=\"M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6\"/>", "phone": "<path d=\"M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z\"/>", "camera": "<path d=\"M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/>", "image": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-5-5L5 21\"/>", "check": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m8 12 3 3 5-6\"/>", "wrench": "<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z\"/>", "building": "<rect x=\"4\" y=\"2\" width=\"16\" height=\"20\" rx=\"1\"/><path d=\"M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01\"/>", "phone-app": "<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\"/><path d=\"M11 18h2\"/>", "globe": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M2 12h20M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10z\"/>", "copy": "<rect x=\"9\" y=\"9\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1\"/>", "mic": "<rect x=\"9\" y=\"2\" width=\"6\" height=\"12\" rx=\"3\"/><path d=\"M19 10v1a7 7 0 0 1-14 0v-1M12 18v4M8 22h8\"/>", "stop": "<rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\"/>", "tag": "<path d=\"M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\"1.2\"/>", "chart": "<path d=\"M3 3v18h18\"/><path d=\"M7 16v-4M12 16V8M17 16v-7\"/>", "lock": "<rect x=\"4\" y=\"11\" width=\"16\" height=\"10\" rx=\"2\"/><path d=\"M8 11V7a4 4 0 0 1 8 0v4\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/>", "bookmark": "<path d=\"M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z\"/><path d=\"M12 7v6M9 10h6\"/>", "receipt": "<path d=\"M6 2h12v19l-3-2-3 2-3-2-3 2z\"/><path d=\"M9 7h6M9 11h6M9 15h3\"/>", "star": "<path d=\"M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z\"/>", "gift": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"4\" rx=\"1\"/><path d=\"M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5\"/>"};
     CD.icon = function (name, cls) {
         const s = document.createElement('span'); s.className = 'i' + (cls ? ' ' + cls : ''); s.setAttribute('aria-hidden', 'true');
         s.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + (CD.ICONS[name] || '') + '</svg>';
@@ -225,6 +225,121 @@
   ${q.signed_at ? `<div class="sign"><div>L'entreprise</div><div class="signed">${q.signature ? `<img src="${f(q.signature)}" alt="Signature">` : ''}<b>Bon pour accord</b> – devis reçu avant l'exécution des travaux.<br>Signé électroniquement par <b>${f(q.signed_name)}</b> le ${new Date(q.signed_at).toLocaleString('fr-FR')}${q.signed_hash ? `<br><span style="font-size:9.5px;color:#6b7280;word-break:break-all">Empreinte SHA-256 : ${f(q.signed_hash)}</span>` : ''}</div></div>` : `<div class="sign"><div>L'entreprise</div><div>Le client : date, signature et mention manuscrite « Devis reçu avant l'exécution des travaux, bon pour accord »</div></div>`}
   ${verifyBlock}
 </div>`;
+    };
+
+    // ---------- factures ----------
+    // Copie figée du vendeur au moment de l'émission (la facture ne change plus si le profil change)
+    CD.sellerSnapshot = function (P) {
+        const keys = ['company_name', 'legal_form', 'address', 'postal_code', 'city', 'siret', 'rcs_rm', 'vat_number', 'vat_regime', 'insurance', 'payment_terms', 'phone', 'contact_email', 'logo_url', 'mediator', 'iban'];
+        return Object.fromEntries(keys.map((k) => [k, P[k] == null ? '' : P[k]]));
+    };
+    CD.invoiceDue = (inv) => Math.round(((Number(inv.total_ttc) || 0) - (Number(inv.prepaid) || 0)) * 100) / 100;
+    CD.invoiceLate = (inv) => inv.status !== 'paid' && inv.due_date && new Date(inv.due_date + 'T23:59:59') < new Date();
+    const KIND_TITLE = { invoice: 'FACTURE', deposit: "FACTURE D'ACOMPTE", balance: 'FACTURE DE SOLDE' };
+    CD.invoiceDoc = function (inv, opts) {
+        opts = opts || {}; const eur = CD.eur, FORM_LABEL = CD.FORM_LABEL;
+        const d = inv.data || {}, S = d.seller || {}, lines = d.lines || [], franchise = S.vat_regime === 'franchise';
+        const f = (x) => x ? CD.esc(x) : '', day = (x) => x ? new Date(x + (String(x).length === 10 ? 'T12:00:00' : '')).toLocaleDateString('fr-FR') : '';
+        const co = [f(S.address), [f(S.postal_code), f(S.city)].filter(Boolean).join(' ')].filter(Boolean).join('<br>');
+        const ids = [S.siret ? 'SIRET ' + f(S.siret) : '', S.rcs_rm ? f(S.rcs_rm) : '', !franchise && S.vat_number ? 'TVA ' + f(S.vat_number) : ''].filter(Boolean).join(' · ');
+        const rows = lines.map((l) => `<tr><td>${f(l.label)}</td><td class="r">${l.qty} ${f(l.unit)}</td><td class="r">${eur(l.unitPrice)}</td><td class="r">${eur(l.qty * l.unitPrice)}</td></tr>`).join('');
+        const vatRows = franchise ? `<tr><td colspan="2" style="font-size:10.5px">TVA non applicable, art. 293 B du CGI</td></tr>` : `<tr><td>TVA ${String(d.vatRate).replace('.', ',')} %</td><td class="r">${eur(inv.total_vat)}</td></tr>`;
+        const ded = (d.deductions || []).map((x) => `<tr><td>Acompte ${f(x.number)}</td><td class="r">− ${eur(x.ttc)}</td></tr>`).join('');
+        const due = CD.invoiceDue(inv);
+        const reduced = !franchise && (Number(d.vatRate) === 10 || Number(d.vatRate) === 5.5) ? '<p>Taux réduit de TVA appliqué sur la base de l\'attestation remise par le client (art. 279-0 bis du CGI).</p>' : '';
+        const mark = opts.mark || '';
+        const paid = inv.status === 'paid' ? `<div class="paidstamp">PAYÉE le ${new Date(inv.paid_at).toLocaleDateString('fr-FR')}${inv.payment_method ? ' – ' + f(inv.payment_method) : ''}</div>` : '';
+        return `<div class="devis">${mark ? `<div class="wm" aria-hidden="true"><span>${mark}</span><span>${mark}</span><span>${mark}</span></div><div class="wm-top">${mark === 'ENTREPRISE NON VÉRIFIÉE' ? 'Entreprise non vérifiée – identité non contrôlée par ChronoDevis' : 'Document de démonstration – sans valeur commerciale'}</div>` : ''}
+  <div style="display:flex;justify-content:space-between;gap:20px;align-items:flex-start">
+    <div>${S.logo_url ? `<img src="${f(S.logo_url)}" alt="" style="max-height:60px;max-width:180px;margin-bottom:6px"><br>` : ''}<div class="co">${f(S.company_name)}</div>
+      <div>${FORM_LABEL[S.legal_form] || ''}</div><div>${co}</div><div>${[f(S.phone), f(S.contact_email)].filter(Boolean).join(' · ')}</div><div style="font-size:11px;color:#555">${ids}</div></div>
+    <div style="text-align:end"><h1>${KIND_TITLE[inv.kind] || 'FACTURE'}</h1><div>N° <b>${f(inv.number)}</b></div><div>Date d'émission : ${day(inv.issue_date)}</div>${inv.service_date ? `<div>Date des travaux : ${day(inv.service_date)}</div>` : ''}<div>Échéance : <b>${inv.due_date ? day(inv.due_date) : 'à réception'}</b></div>${d.quoteNumber ? `<div>Devis de référence : ${f(d.quoteNumber)}</div>` : ''}</div>
+  </div>
+  ${paid}
+  <div class="boxes"><div class="bx"><b>Objet</b><br>${f(inv.title)}<div style="color:#555;margin-top:4px">Opération : prestation de services</div></div>
+    <div class="bx"><b>Client</b><br>${f(inv.client_name) || '—'}<br>${f(inv.client_address)}${inv.client_siren ? '<br>SIREN ' + f(inv.client_siren) : ''}<br>${[f(inv.client_phone), f(inv.client_email)].filter(Boolean).join(' · ')}</div></div>
+  <table><thead><tr><th>Désignation</th><th class="r">Quantité</th><th class="r">Prix unitaire HT</th><th class="r">Total HT</th></tr></thead><tbody>${rows}</tbody></table>
+  <table class="tot"><tr><td>Total HT</td><td class="r">${eur(inv.total_ht)}</td></tr>${vatRows}<tr class="${ded ? '' : 'g'}"><td>${franchise ? 'Total' : 'Total TTC'}</td><td class="r">${eur(inv.total_ttc)}</td></tr>${ded}${ded ? `<tr class="g"><td>Reste à payer</td><td class="r">${eur(due)}</td></tr>` : ''}</table>
+  <div class="legal">
+    <p><b>Conditions de paiement :</b> ${f(S.payment_terms) || 'paiement à réception'}${inv.due_date ? ' – au plus tard le ' + day(inv.due_date) : ''}.${S.iban ? ' Virement : IBAN ' + f(S.iban) + '.' : ''} Pas d'escompte pour paiement anticipé.</p>
+    <p>En cas de retard de paiement, pénalités au taux d'intérêt légal majoré de 10 points ; pour les clients professionnels, indemnité forfaitaire de 40 € pour frais de recouvrement (art. L441-10 et D441-5 du Code de commerce).</p>
+    ${reduced}
+    ${S.insurance ? `<p><b>Assurance professionnelle :</b> ${f(S.insurance)}</p>` : ''}
+    ${S.mediator ? `<p><b>Médiateur de la consommation :</b> ${f(S.mediator)}</p>` : ''}
+  </div>
+</div>`;
+    };
+    // Données de la facture au format Factur-X / ZUGFeRD (CII, profil EN 16931)
+    CD.facturX = function (inv) {
+        const d = inv.data || {}, S = d.seller || {}, franchise = S.vat_regime === 'franchise';
+        const x = (v) => String(v == null ? '' : v).replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' }[c]));
+        const a = (n) => (Math.round((Number(n) || 0) * 100) / 100).toFixed(2);
+        const dt = (s) => String(s || '').slice(0, 10).replace(/-/g, '');
+        const cat = franchise ? 'E' : 'S', rate = franchise ? 0 : Number(d.vatRate) || 0;
+        const unit = (u) => /^h/i.test(u || '') ? 'HUR' : /^m2|m²/i.test(u || '') ? 'MTK' : /^m3|m³/i.test(u || '') ? 'MTQ' : /^ml$|^m$/i.test(u || '') ? 'MTR' : /^kg/i.test(u || '') ? 'KGM' : /^l$/i.test(u || '') ? 'LTR' : 'C62';
+        const siren = String(S.siret || '').replace(/\s/g, '').slice(0, 9);
+        const addr = (line, pc, city) => `<ram:PostalTradeAddress>${pc ? `<ram:PostcodeCode>${x(pc)}</ram:PostcodeCode>` : ''}${line ? `<ram:LineOne>${x(line)}</ram:LineOne>` : ''}${city ? `<ram:CityName>${x(city)}</ram:CityName>` : ''}<ram:CountryID>FR</ram:CountryID></ram:PostalTradeAddress>`;
+        const lines = (d.lines || []).map((l, i) => `
+      <ram:IncludedSupplyChainTradeLineItem>
+        <ram:AssociatedDocumentLineDocument><ram:LineID>${i + 1}</ram:LineID></ram:AssociatedDocumentLineDocument>
+        <ram:SpecifiedTradeProduct><ram:Name>${x(l.label)}</ram:Name></ram:SpecifiedTradeProduct>
+        <ram:SpecifiedLineTradeAgreement><ram:NetPriceProductTradePrice><ram:ChargeAmount>${a(l.unitPrice)}</ram:ChargeAmount></ram:NetPriceProductTradePrice></ram:SpecifiedLineTradeAgreement>
+        <ram:SpecifiedLineTradeDelivery><ram:BilledQuantity unitCode="${unit(l.unit)}">${Number(l.qty) || 0}</ram:BilledQuantity></ram:SpecifiedLineTradeDelivery>
+        <ram:SpecifiedLineTradeSettlement>
+          <ram:ApplicableTradeTax><ram:TypeCode>VAT</ram:TypeCode><ram:CategoryCode>${cat}</ram:CategoryCode><ram:RateApplicablePercent>${rate}</ram:RateApplicablePercent></ram:ApplicableTradeTax>
+          <ram:SpecifiedTradeSettlementLineMonetarySummation><ram:LineTotalAmount>${a((Number(l.qty) || 0) * (Number(l.unitPrice) || 0))}</ram:LineTotalAmount></ram:SpecifiedTradeSettlementLineMonetarySummation>
+        </ram:SpecifiedLineTradeSettlement>
+      </ram:IncludedSupplyChainTradeLineItem>`).join('');
+        return `<?xml version="1.0" encoding="UTF-8"?>
+<rsm:CrossIndustryInvoice xmlns:rsm="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" xmlns:ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100" xmlns:udt="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100" xmlns:qdt="urn:un:unece:uncefact:data:standard:QualifiedDataType:100">
+  <rsm:ExchangedDocumentContext>
+    <ram:GuidelineSpecifiedDocumentContextParameter><ram:ID>urn:cen.eu:en16931:2017</ram:ID></ram:GuidelineSpecifiedDocumentContextParameter>
+  </rsm:ExchangedDocumentContext>
+  <rsm:ExchangedDocument>
+    <ram:ID>${x(inv.number)}</ram:ID>
+    <ram:TypeCode>${inv.kind === 'deposit' ? '386' : '380'}</ram:TypeCode>
+    <ram:IssueDateTime><udt:DateTimeString format="102">${dt(inv.issue_date)}</udt:DateTimeString></ram:IssueDateTime>
+    <ram:IncludedNote><ram:Content>${x(inv.title)}</ram:Content></ram:IncludedNote>
+  </rsm:ExchangedDocument>
+  <rsm:SupplyChainTradeTransaction>${lines}
+    <ram:ApplicableHeaderTradeAgreement>
+      <ram:SellerTradeParty>
+        <ram:Name>${x(S.company_name)}</ram:Name>
+        ${siren ? `<ram:SpecifiedLegalOrganization><ram:ID schemeID="0002">${x(siren)}</ram:ID></ram:SpecifiedLegalOrganization>` : ''}
+        ${addr(S.address, S.postal_code, S.city)}
+        ${S.contact_email ? `<ram:URIUniversalCommunication><ram:URIID schemeID="EM">${x(S.contact_email)}</ram:URIID></ram:URIUniversalCommunication>` : ''}
+        ${!franchise && S.vat_number ? `<ram:SpecifiedTaxRegistration><ram:ID schemeID="VA">${x(S.vat_number)}</ram:ID></ram:SpecifiedTaxRegistration>` : ''}
+      </ram:SellerTradeParty>
+      <ram:BuyerTradeParty>
+        <ram:Name>${x(inv.client_name || 'Client')}</ram:Name>
+        ${inv.client_siren ? `<ram:SpecifiedLegalOrganization><ram:ID schemeID="0002">${x(inv.client_siren)}</ram:ID></ram:SpecifiedLegalOrganization>` : ''}
+        ${addr(inv.client_address)}
+      </ram:BuyerTradeParty>
+      ${d.quoteNumber ? `<ram:BuyerOrderReferencedDocument><ram:IssuerAssignedID>${x(d.quoteNumber)}</ram:IssuerAssignedID></ram:BuyerOrderReferencedDocument>` : ''}
+    </ram:ApplicableHeaderTradeAgreement>
+    <ram:ApplicableHeaderTradeDelivery>${inv.service_date ? `<ram:ActualDeliverySupplyChainEvent><ram:OccurrenceDateTime><udt:DateTimeString format="102">${dt(inv.service_date)}</udt:DateTimeString></ram:OccurrenceDateTime></ram:ActualDeliverySupplyChainEvent>` : ''}</ram:ApplicableHeaderTradeDelivery>
+    <ram:ApplicableHeaderTradeSettlement>
+      <ram:InvoiceCurrencyCode>EUR</ram:InvoiceCurrencyCode>
+      <ram:ApplicableTradeTax>
+        <ram:CalculatedAmount>${a(inv.total_vat)}</ram:CalculatedAmount><ram:TypeCode>VAT</ram:TypeCode>
+        ${franchise ? '<ram:ExemptionReason>TVA non applicable, art. 293 B du CGI</ram:ExemptionReason>' : ''}
+        <ram:BasisAmount>${a(inv.total_ht)}</ram:BasisAmount><ram:CategoryCode>${cat}</ram:CategoryCode>
+        ${franchise ? '<ram:ExemptionReasonCode>VATEX-FR-FRANCHISE</ram:ExemptionReasonCode>' : ''}
+        <ram:RateApplicablePercent>${rate}</ram:RateApplicablePercent>
+      </ram:ApplicableTradeTax>
+      <ram:SpecifiedTradePaymentTerms>${inv.due_date ? `<ram:DueDateDateTime><udt:DateTimeString format="102">${dt(inv.due_date)}</udt:DateTimeString></ram:DueDateDateTime>` : '<ram:Description>Paiement à réception</ram:Description>'}</ram:SpecifiedTradePaymentTerms>
+      <ram:SpecifiedTradeSettlementHeaderMonetarySummation>
+        <ram:LineTotalAmount>${a(inv.total_ht)}</ram:LineTotalAmount>
+        <ram:TaxBasisTotalAmount>${a(inv.total_ht)}</ram:TaxBasisTotalAmount>
+        <ram:TaxTotalAmount currencyID="EUR">${a(inv.total_vat)}</ram:TaxTotalAmount>
+        <ram:GrandTotalAmount>${a(inv.total_ttc)}</ram:GrandTotalAmount>
+        <ram:TotalPrepaidAmount>${a(inv.prepaid)}</ram:TotalPrepaidAmount>
+        <ram:DuePayableAmount>${a(CD.invoiceDue(inv))}</ram:DuePayableAmount>
+      </ram:SpecifiedTradeSettlementHeaderMonetarySummation>
+    </ram:ApplicableHeaderTradeSettlement>
+  </rsm:SupplyChainTradeTransaction>
+</rsm:CrossIndustryInvoice>
+`;
     };
 
     // ---------- photos (réduites dans le navigateur avant envoi) ----------
