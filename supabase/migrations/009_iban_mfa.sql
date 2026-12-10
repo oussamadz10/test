@@ -27,6 +27,7 @@ alter table public.profiles add column if not exists iban_changed_at timestamptz
 create or replace function public.has_mfa(uid uuid) returns boolean language sql stable security definer set search_path = public, auth as $$
   select exists (select 1 from auth.mfa_factors where user_id = uid and status = 'verified');
 $$;
+grant execute on function public.has_mfa(uuid) to authenticated;
 
 create or replace function public.protect_iban() returns trigger language plpgsql security definer set search_path = public as $$
 declare wanted text := regexp_replace(upper(coalesce(new.iban, '')), '\s', '', 'g');
@@ -68,9 +69,7 @@ begin
     if to_regclass('public.' || t) is not null then
       execute format('drop policy if exists "mfa: code exigé si activé" on public.%I', t);
       execute format($p$create policy "mfa: code exigé si activé" on public.%I as restrictive to authenticated using (
-        array[coalesce(auth.jwt()->>'aal', 'aal1')] <@ (
-          select case when count(id) > 0 then array['aal2'] else array['aal1', 'aal2'] end
-          from auth.mfa_factors where (select auth.uid()) = user_id and status = 'verified'))$p$, t);
+        coalesce(auth.jwt()->>'aal', 'aal1') = 'aal2' or not public.has_mfa((select auth.uid())))$p$, t);
     end if;
   end loop;
 end $$;
