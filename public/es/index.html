@@ -83,7 +83,7 @@
 
 <section class="sec" id="avis" hidden><div class="wrap narrow center">
   <h2>Opiniones de profesionales</h2><p class="muted">Opiniones verificadas publicadas en Trustpilot, sin filtros.</p>
-  <div id="tp-box" class="trustpilot-widget" data-locale="es-ES" data-template-id="5419b6a8b0d04a076446a9ad" data-businessunit-id="" data-style-height="24px" data-style-width="100%" data-theme="light" data-min-review-count="0" style="margin:22px 0 14px"></div>
+  <div id="tp-box" class="trustpilot-widget" data-locale="es-ES" data-template-id="5419b6a8b0d04a076446a9ad" data-businessunit-id="" data-style-height="24px" data-style-width="100%" data-theme="light" data-min-review-count="3" style="margin:22px 0 14px"></div>
   <a class="btn" href="https://fr.trustpilot.com/review/chronodevisia.fr" target="_blank" rel="noopener">Ver todas las opiniones</a>
 </div></section>
 
@@ -105,7 +105,8 @@ fetch('/api/config').then(function (r) { return r.json(); }).then(function (c) {
   var id = c && c.trustpilotBusinessUnitId;
   if (!id || !/^[a-f0-9]{24}$/.test(id)) return;
   var box = document.getElementById('tp-box'); box.setAttribute('data-businessunit-id', id);
-  document.getElementById('avis').hidden = false;
+  // la section n'apparaît que si Trustpilot affiche le widget (au moins 3 avis)
+  new MutationObserver(function (m, o) { if (box.querySelector('iframe')) { document.getElementById('avis').hidden = false; o.disconnect(); } }).observe(box, { childList: true, subtree: true });
   var s = document.createElement('script'); s.async = true;
   s.src = 'https://widget.trustpilot.com/bootstrap/v5/tp.widget.bootstrap.min.js';
   s.onload = function () { if (window.Trustpilot) window.Trustpilot.loadFromElement(box, true); };
