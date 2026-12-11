@@ -173,6 +173,14 @@ EXTRA = {
  'ar': dict(launch='عرض الإطلاق: خصم 50٪ على أول 3 أشهر (الاشتراك الشهري)', ref_t='ادعُ حرفياً: شهر مجاني لكليكما', ref_s='كل مشترك يحصل على رابط ليشاركه. عندما يشترك الحرفي المدعو، يربح كل منكما شهراً مجانياً.'),
 }
 
+# Avis clients Trustpilot : section masquée tant que TRUSTPILOT_BUSINESS_UNIT_ID n'est pas défini (Vercel).
+REV = {
+ 'fr': ('Avis de nos artisans', 'Avis vérifiés et publiés sur Trustpilot, sans filtre.', 'Voir tous les avis', 'fr-FR'),
+ 'en': ('What tradespeople say', 'Verified reviews published on Trustpilot, unfiltered.', 'See all reviews', 'en-GB'),
+ 'es': ('Opiniones de profesionales', 'Opiniones verificadas publicadas en Trustpilot, sin filtros.', 'Ver todas las opiniones', 'es-ES'),
+ 'ar': ('آراء الحرفيين', 'آراء موثّقة منشورة على Trustpilot دون أي تصفية.', 'عرض كل الآراء', 'fr-FR'),
+}
+
 def page(l):
     X = EXTRA[l]
     d = T[l]
@@ -267,6 +275,12 @@ def page(l):
   <div class="card refband narrow"><span class="refic">{svg('gift')}</span><div><strong>{e(X['ref_t'])}</strong><p class="muted small" style="margin:4px 0 0">{e(X['ref_s'])}</p></div></div>
 </div></section>
 
+<section class="sec" id="avis" hidden><div class="wrap narrow center">
+  <h2>{e(REV[l][0])}</h2><p class="muted">{e(REV[l][1])}</p>
+  <div id="tp-box" class="trustpilot-widget" data-locale="{REV[l][3]}" data-template-id="5419b6a8b0d04a076446a9ad" data-businessunit-id="" data-style-height="24px" data-style-width="100%" data-theme="light" data-min-review-count="0" style="margin:22px 0 14px"></div>
+  <a class="btn" href="https://fr.trustpilot.com/review/chronodevisia.fr" target="_blank" rel="noopener">{e(REV[l][2])}</a>
+</div></section>
+
 <section class="sec" id="faq"><div class="wrap narrow">
   <h2 class="center">{e(d['faq_t'])}</h2><div style="margin-top:24px">{faq}</div>
 </div></section>
@@ -280,6 +294,17 @@ def page(l):
 <script src="/assets/core.js?v={V}"></script>
 <script>
 CD.setLang({json.dumps(l)});
+// Avis Trustpilot : affichés seulement si l'identifiant Trustpilot est configuré.
+fetch('/api/config').then(function (r) {{ return r.json(); }}).then(function (c) {{
+  var id = c && c.trustpilotBusinessUnitId;
+  if (!id || !/^[a-f0-9]{{24}}$/.test(id)) return;
+  var box = document.getElementById('tp-box'); box.setAttribute('data-businessunit-id', id);
+  document.getElementById('avis').hidden = false;
+  var s = document.createElement('script'); s.async = true;
+  s.src = 'https://widget.trustpilot.com/bootstrap/v5/tp.widget.bootstrap.min.js';
+  s.onload = function () {{ if (window.Trustpilot) window.Trustpilot.loadFromElement(box, true); }};
+  document.head.appendChild(s);
+}}).catch(function () {{}});
 document.getElementById('tog').addEventListener('click', function (ev) {{
   var b = ev.target.closest('button'); if (!b) return;
   this.querySelectorAll('button').forEach(function (x) {{ x.classList.toggle('on', x === b); }});

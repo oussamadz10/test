@@ -19,7 +19,7 @@
 <link rel="icon" type="image/png" sizes="48x48" href="/icons/favicon-48.png"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ChronoDevis">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/app.css?v=12">
+<link rel="stylesheet" href="/assets/app.css?v=9">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "ChronoDevis", "applicationCategory": "BusinessApplication", "operatingSystem": "Web, Android, iOS", "inLanguage": "es", "url": "https://chronodevisia.fr/es/", "description": "Software de presupuestos para profesionales de todos los oficios en Francia: la IA calcula mano de obra, materiales y desplazamiento a partir de una descripción o una foto. 7 días gratis sin tarjeta.", "offers": [{"@type": "Offer", "name": "Essentiel", "price": "19.00", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Pro", "price": "39.00", "priceCurrency": "EUR"}]}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "es", "mainEntity": [{"@type": "Question", "name": "¿Qué pasa después de 7 días?", "acceptedAnswer": {"@type": "Answer", "text": "No se cobra nada: no pedimos tarjeta. Elige un plan para continuar; si no, tu cuenta pasa a solo lectura y tus presupuestos siguen disponibles."}}, {"@type": "Question", "name": "¿Son fiables los precios de la IA?", "acceptedAnswer": {"@type": "Answer", "text": "La IA usa precios del mercado francés y tu descripción. Es una base: puedes cambiar cada línea e indicar tu propia tarifa."}}, {"@type": "Question", "name": "¿Mis presupuestos son conformes?", "acceptedAnswer": {"@type": "Answer", "text": "Sí: número, fecha, validez, identidad de la empresa (SIRET, RCS/RM, IVA), seguro, detalle, totales sin/con IVA, condiciones de pago y firma."}}, {"@type": "Question", "name": "¿Puedo cancelar cuando quiera?", "acceptedAnswer": {"@type": "Answer", "text": "Sí, con un clic desde tu cuenta. El plan termina al final del periodo pagado."}}, {"@type": "Question", "name": "¿Dónde se guardan mis datos?", "acceptedAnswer": {"@type": "Answer", "text": "En una base segura en Europa. Tus datos y los de tus clientes nunca se venden ni se usan para otra cosa."}}]}</script>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -81,6 +81,12 @@
   <div class="card refband narrow"><span class="refic"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg></span><div><strong>Recomienda a un profesional: 1 mes gratis para los dos</strong><p class="muted small" style="margin:4px 0 0">Cada suscriptor recibe un enlace para compartir. Cuando el invitado se suscribe, cada uno gana un mes gratis.</p></div></div>
 </div></section>
 
+<section class="sec" id="avis" hidden><div class="wrap narrow center">
+  <h2>Opiniones de profesionales</h2><p class="muted">Opiniones verificadas publicadas en Trustpilot, sin filtros.</p>
+  <div id="tp-box" class="trustpilot-widget" data-locale="es-ES" data-template-id="5419b6a8b0d04a076446a9ad" data-businessunit-id="" data-style-height="24px" data-style-width="100%" data-theme="light" data-min-review-count="0" style="margin:22px 0 14px"></div>
+  <a class="btn" href="https://fr.trustpilot.com/review/chronodevisia.fr" target="_blank" rel="noopener">Ver todas las opiniones</a>
+</div></section>
+
 <section class="sec" id="faq"><div class="wrap narrow">
   <h2 class="center">Preguntas frecuentes</h2><div style="margin-top:24px"><details class="faq"><summary>¿Qué pasa después de 7 días?</summary><p class="muted" style="margin:10px 0 0">No se cobra nada: no pedimos tarjeta. Elige un plan para continuar; si no, tu cuenta pasa a solo lectura y tus presupuestos siguen disponibles.</p></details><details class="faq"><summary>¿Son fiables los precios de la IA?</summary><p class="muted" style="margin:10px 0 0">La IA usa precios del mercado francés y tu descripción. Es una base: puedes cambiar cada línea e indicar tu propia tarifa.</p></details><details class="faq"><summary>¿Mis presupuestos son conformes?</summary><p class="muted" style="margin:10px 0 0">Sí: número, fecha, validez, identidad de la empresa (SIRET, RCS/RM, IVA), seguro, detalle, totales sin/con IVA, condiciones de pago y firma.</p></details><details class="faq"><summary>¿Puedo cancelar cuando quiera?</summary><p class="muted" style="margin:10px 0 0">Sí, con un clic desde tu cuenta. El plan termina al final del periodo pagado.</p></details><details class="faq"><summary>¿Dónde se guardan mis datos?</summary><p class="muted" style="margin:10px 0 0">En una base segura en Europa. Tus datos y los de tus clientes nunca se venden ni se usan para otra cosa.</p></details></div>
 </div></section>
@@ -91,9 +97,20 @@
 </div></footer>
 
 <script src="/assets/i18n.js?v=18"></script>
-<script src="/assets/core.js?v=16"></script>
+<script src="/assets/core.js?v=9"></script>
 <script>
 CD.setLang("es");
+// Avis Trustpilot : affichés seulement si l'identifiant Trustpilot est configuré.
+fetch('/api/config').then(function (r) { return r.json(); }).then(function (c) {
+  var id = c && c.trustpilotBusinessUnitId;
+  if (!id || !/^[a-f0-9]{24}$/.test(id)) return;
+  var box = document.getElementById('tp-box'); box.setAttribute('data-businessunit-id', id);
+  document.getElementById('avis').hidden = false;
+  var s = document.createElement('script'); s.async = true;
+  s.src = 'https://widget.trustpilot.com/bootstrap/v5/tp.widget.bootstrap.min.js';
+  s.onload = function () { if (window.Trustpilot) window.Trustpilot.loadFromElement(box, true); };
+  document.head.appendChild(s);
+}).catch(function () {});
 document.getElementById('tog').addEventListener('click', function (ev) {
   var b = ev.target.closest('button'); if (!b) return;
   this.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
