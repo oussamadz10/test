@@ -277,8 +277,8 @@ def page(l):
 
 <section class="sec" id="avis" hidden><div class="wrap narrow center">
   <h2>{e(REV[l][0])}</h2><p class="muted">{e(REV[l][1])}</p>
-  <div id="tp-box" class="trustpilot-widget" data-locale="{REV[l][3]}" data-template-id="5419b6a8b0d04a076446a9ad" data-businessunit-id="" data-style-height="24px" data-style-width="100%" data-theme="light" data-min-review-count="3" style="margin:22px 0 14px"></div>
-  <a class="btn" href="https://fr.trustpilot.com/review/chronodevisia.fr" target="_blank" rel="noopener">{e(REV[l][2])}</a>
+  <a id="tp-sum" class="card" href="https://fr.trustpilot.com/review/chronodevisia.fr" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:14px;margin:22px 0 14px;text-decoration:none;color:inherit;padding:14px 20px"></a>
+  <div><a class="btn" href="https://fr.trustpilot.com/review/chronodevisia.fr" target="_blank" rel="noopener">{e(REV[l][2])}</a></div>
 </div></section>
 
 <section class="sec" id="faq"><div class="wrap narrow">
@@ -294,17 +294,21 @@ def page(l):
 <script src="/assets/core.js?v={V}"></script>
 <script>
 CD.setLang({json.dumps(l)});
-// Avis Trustpilot : affichés seulement si l'identifiant Trustpilot est configuré.
+// Avis Trustpilot : note et nombre d'avis réels, affichés à partir de 3 avis.
 fetch('/api/config').then(function (r) {{ return r.json(); }}).then(function (c) {{
   var id = c && c.trustpilotBusinessUnitId;
   if (!id || !/^[a-f0-9]{{24}}$/.test(id)) return;
-  var box = document.getElementById('tp-box'); box.setAttribute('data-businessunit-id', id);
-  // la section n'apparaît que si Trustpilot affiche le widget (au moins 3 avis)
-  new MutationObserver(function (m, o) {{ if (box.querySelector('iframe')) {{ document.getElementById('avis').hidden = false; o.disconnect(); }} }}).observe(box, {{ childList: true, subtree: true }});
-  var s = document.createElement('script'); s.async = true;
-  s.src = 'https://widget.trustpilot.com/bootstrap/v5/tp.widget.bootstrap.min.js';
-  s.onload = function () {{ if (window.Trustpilot) window.Trustpilot.loadFromElement(box, true); }};
-  document.head.appendChild(s);
+  return fetch('https://widget.trustpilot.com/trustbox-data/56278e9abfbbba0bdcd568bc?businessUnitId=' + id + '&locale=fr-FR').then(function (r) {{ return r.json(); }});
+}}).then(function (j) {{
+  var b = j && j.businessEntity; if (!b || !b.numberOfReviews || b.numberOfReviews.total < 3) return;
+  var st = Math.round((b.stars || b.trustScore || 0) * 2) / 2, html = '';
+  for (var i = 1; i <= 5; i++) {{
+    var f = st >= i ? 100 : (st >= i - 0.5 ? 50 : 0);
+    html += '<span style="width:26px;height:26px;display:inline-grid;place-items:center;color:#fff;font-size:17px;background:linear-gradient(90deg,#00b67a ' + f + '%,#dcdce6 ' + f + '%)">★</span>';
+  }}
+  var n = b.numberOfReviews.total, ts = String(b.trustScore).replace('.', CD.lang === 'en' ? '.' : ',');
+  document.getElementById('tp-sum').innerHTML = '<span style="display:inline-flex;gap:2px">' + html + '</span><span><strong>TrustScore ' + ts + '</strong> · ' + n + ' ' + (CD.lang === 'en' ? 'reviews' : CD.lang === 'es' ? 'opiniones' : CD.lang === 'ar' ? 'رأي' : 'avis') + ' · <strong style="color:#00b67a">★ Trustpilot</strong></span>';
+  document.getElementById('avis').hidden = false;
 }}).catch(function () {{}});
 document.getElementById('tog').addEventListener('click', function (ev) {{
   var b = ev.target.closest('button'); if (!b) return;
