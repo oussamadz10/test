@@ -7,7 +7,7 @@ def svg(name):
     return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + '</svg>'
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', 'public')
-SITE = 'https://chronodevisia.fr'
+SITE = 'https://www.chronodevisia.fr'
 V = 17
 LANGS = ['fr', 'en', 'es', 'ar']
 PATH = {'fr': '/', 'en': '/en/', 'es': '/es/', 'ar': '/ar/'}

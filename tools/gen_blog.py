@@ -9,7 +9,7 @@ for _p in _P2: _p.setdefault('serie', 'lancement')
 POSTS = _P2 + _P1                      # les plus récents d'abord
 LAST = max(p['date'] for p in POSTS)
 
-SITE = 'https://chronodevisia.fr'
+SITE = 'https://www.chronodevisia.fr'
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public')
 V = '9'
 e = html.escape

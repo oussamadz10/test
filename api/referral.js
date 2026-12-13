@@ -23,7 +23,7 @@ module.exports = async (req, res) => {
             return S.send(res, 200, { ok: true, referred_by: par[0].id });
         }
         const kids = (await S.sb('/rest/v1/profiles?referred_by=eq.' + encodeURIComponent(user.id) + '&select=ref_rewarded_at')) || [];
-        const site = S.env('SITE_URL') || 'https://chronodevisia.fr';
+        const site = S.env('SITE_URL') || 'https://www.chronodevisia.fr';
         return S.send(res, 200, { code: p.ref_code, link: site + '/?ref=' + p.ref_code, invited: kids.length,
             converted: kids.filter((k) => k.ref_rewarded_at).length, earned: p.ref_earned_months || 0, max: MAX_MONTHS });
     } catch (e) { console.error('[referral] ' + e.message); return S.send(res, 500, { error: 'Erreur, réessayez.' }); }
