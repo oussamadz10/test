@@ -47,7 +47,7 @@ add('auth.forgotTitle', 'Mot de passe oublié', 'Forgot password', 'Contraseña 
 add('auth.signupSub', '7 jours gratuits, toutes les fonctions Pro, sans carte bancaire.', '7 days free, all Pro features, no credit card.', '7 días gratis, todas las funciones Pro, sin tarjeta.', '7 أيام مجاناً بكل مزايا Pro وبدون بطاقة بنكية.')
 add('auth.login', 'Se connecter', 'Log in', 'Entrar', 'دخول'); add('auth.create', 'Créer mon compte gratuit', 'Create my free account', 'Crear mi cuenta gratis', 'أنشئ حسابي المجاني')
 add('auth.sendLink', 'Recevoir un lien', 'Send me a link', 'Recibir un enlace', 'أرسل لي رابطاً')
-add('auth.passHint', '8 caractères minimum.', 'At least 8 characters.', 'Mínimo 8 caracteres.', '8 أحرف على الأقل.')
+add('auth.passHint', '8 caractères minimum, avec au moins une lettre et un chiffre.', 'At least 8 characters, including a letter and a number.', 'Mínimo 8 caracteres, con al menos una letra y un número.', '8 أحرف على الأقل، منها حرف ورقم على الأقل.')
 add('auth.accept', "J'accepte les", 'I accept the', 'Acepto las', 'أوافق على'); add('auth.terms', 'conditions générales', 'terms and conditions', 'condiciones generales', 'الشروط العامة')
 add('auth.haveAccount', "J'ai déjà un compte", 'I already have an account', 'Ya tengo cuenta', 'لديّ حساب')
 add('auth.noAccount', 'Créer un compte', 'Create an account', 'Crear una cuenta', 'إنشاء حساب'); add('auth.forgot', 'Mot de passe oublié ?', 'Forgot password?', '¿Olvidaste la contraseña?', 'نسيت كلمة السر؟')

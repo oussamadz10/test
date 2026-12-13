@@ -85,6 +85,8 @@
         const [view, id] = location.hash.replace(/^#/, '').split('/');
         ({ home: homeView, new: () => editorView(null), quotes: quotesView, quote: () => quoteView(id), invoices: invoicesView, invoice: () => invoiceView(id), correct: () => correctView(id), edit: () => editQuote(id), requests: requestsView, request: () => requestView(id), page: pageView, prices: pricesView, settings: settingsView, billing: billingView }[view] || homeView)();
     }
+    // mot de passe : 8 caractères minimum, au moins une lettre et un chiffre (même règle côté Supabase)
+    const strongPass = (v) => String(v).length >= 8 && /[A-Za-z]/.test(v) && /\d/.test(v);
     const busy = (btn, on, label) => { btn.disabled = on; if (on) { btn.dataset.h = btn.innerHTML; btn.innerHTML = '<span class="spin"></span> ' + CD.esc(label || ''); } else if (btn.dataset.h != null) btn.innerHTML = btn.dataset.h; else btn.textContent = label || ''; };
     const field = (label, input, hint) => el('div', { class: 'field' }, el('label', { class: 'f', text: label }), input, hint ? el('div', { class: 'hint', text: hint }) : null);
     const input = (val, attrs) => el('input', Object.assign({ class: 'in', value: val == null ? '' : val }, attrs || {}));
@@ -166,6 +168,7 @@
             try {
                 if (mode === 'signup') {
                     if (DISPOSABLE.test(email.value)) throw new Error(T('su.disposable'));
+                    if (!strongPass(pass.value)) throw new Error(T('auth.passHint'));
                     const j = await CD.auth.signUp(email.value.trim(), pass.value, CD.ref ? { lang: CD.lang, ref: CD.ref } : { lang: CD.lang });
                     if (j.access_token) return boot();
                     return checkMail(form, email.value.trim());
@@ -199,7 +202,7 @@
         const pass = input('', { type: 'password', minlength: 8, required: true, autocomplete: 'new-password' }), btn = el('button', { class: 'btn btn-p btn-block', text: T('auth.save') }), err = el('div');
         root.append(el('div', { class: 'wrap' }, el('form', { class: 'card pad-lg', style: 'max-width:440px;margin:40px auto', onsubmit: async (e) => {
             e.preventDefault(); busy(btn, true);
-            try { await CD.auth.updatePassword(pass.value); toast(T('auth.passChanged')); location.hash = ''; boot(); } catch (x) { err.innerHTML = ''; err.append(el('div', { class: 'alert err', text: x.message })); busy(btn, false); }
+            try { if (!strongPass(pass.value)) throw new Error(T('auth.passHint')); await CD.auth.updatePassword(pass.value); toast(T('auth.passChanged')); location.hash = ''; boot(); } catch (x) { err.innerHTML = ''; err.append(el('div', { class: 'alert err', text: x.message })); busy(btn, false); }
         } }, el('h2', { text: T('auth.newPass') }), err, field(T('f.password'), pass, T('auth.passHint')), btn)));
     }
 
