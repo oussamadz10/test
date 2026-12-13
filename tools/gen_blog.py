@@ -2,7 +2,12 @@
 """Génère /public/blog/ (index + articles) et ajoute les URL au sitemap.
 A lancer après gen_site.py :  python3 tools/gen_blog.py"""
 import os, json, html, re
-from blog_posts import POSTS, DATE, DATE_FR
+from blog_posts import POSTS as _P1, DATE, DATE_FR
+from blog_posts_lancement import POSTS2 as _P2
+for _p in _P1: _p.setdefault('date', DATE); _p.setdefault('date_fr', DATE_FR); _p.setdefault('serie', 'devis')
+for _p in _P2: _p.setdefault('serie', 'lancement')
+POSTS = _P2 + _P1                      # les plus récents d'abord
+LAST = max(p['date'] for p in POSTS)
 
 SITE = 'https://chronodevisia.fr'
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public')
@@ -63,7 +68,7 @@ def article(p):
     url = f'{SITE}/blog/{p["slug"]}/'
     ld = [
         {'@context': 'https://schema.org', '@type': 'BlogPosting', 'headline': p['title'], 'description': p['desc'],
-         'datePublished': DATE, 'dateModified': DATE, 'inLanguage': 'fr-FR', 'mainEntityOfPage': url,
+         'datePublished': p['date'], 'dateModified': p['date'], 'inLanguage': 'fr-FR', 'mainEntityOfPage': url,
          'image': f'{SITE}/icons/og.png',
          'author': {'@type': 'Organization', 'name': 'ChronoDevis', 'url': SITE},
          'publisher': {'@type': 'Organization', 'name': 'ChronoDevis', 'logo': {'@type': 'ImageObject', 'url': f'{SITE}/icons/icon-192.png'}}},
@@ -74,19 +79,19 @@ def article(p):
             {'@type': 'ListItem', 'position': 2, 'name': 'Guides', 'item': SITE + '/blog/'},
             {'@type': 'ListItem', 'position': 3, 'name': p['short'], 'item': url}]},
     ]
-    others = [o for o in POSTS if o is not p]
+    others = ([o for o in POSTS if o is not p and o['serie'] == p['serie']] + [o for o in POSTS if o['serie'] != p['serie']])[:4]
     rel = ''.join(f'<a class="pcard" href="/blog/{o["slug"]}/"><h3>{e(o["title"])}</h3><p>{e(o["desc"])}</p></a>' for o in others)
     return head(p['title'] + ' | ChronoDevis', p['desc'], url, ld) + f'''<main class="wrap narrow post" style="padding:26px 20px 50px">
 <div class="crumb"><a href="/">Accueil</a> › <a href="/blog/">Guides</a> › {e(p["short"])}</div>
 <article>
 <h1>{e(p["title"])}</h1>
-<p class="meta">Mis à jour le {DATE_FR} · {p["read"]} min de lecture</p>
+<p class="meta">Mis à jour le {p["date_fr"]} · {p["read"]} min de lecture</p>
 <p class="lead">{e(p["lead"])}</p>
 {p["body"].strip()}
 {CTA}
 <h2 id="faq">Questions fréquentes</h2>
 <div style="margin-top:14px">{faq_html(p["faq"])}</div>
-<p class="note">Article d'information générale, à jour au {DATE_FR}. Il ne remplace pas le conseil d'un professionnel du droit pour une situation particulière.</p>
+<p class="note">Article d'information générale, à jour au {p['date_fr']}. Il ne remplace pas le conseil d'un professionnel du droit pour une situation particulière.</p>
 </article>
 <h2>À lire aussi</h2>
 <div class="plist">{rel}</div>
@@ -95,16 +100,19 @@ def article(p):
 
 def index():
     url = SITE + '/blog/'
-    title = 'Guides du devis pour artisans : règles, litiges et bonnes pratiques | ChronoDevis'
-    desc = 'Guides pratiques pour les artisans : mentions obligatoires du devis, rétractation et acompte, travaux supplémentaires, impayés. Questions et réponses claires.'
+    title = 'Guides pour artisans : se lancer, devis, litiges et bonnes pratiques | ChronoDevis'
+    desc = "Guides pratiques pour les artisans : se mettre à son compte, micro-entreprise 2026, décennale, taux horaire, premiers clients, mentions du devis, acompte, impayés."
+
     ld = [{'@context': 'https://schema.org', '@type': 'Blog', 'name': 'Guides ChronoDevis', 'url': url, 'inLanguage': 'fr-FR',
-           'blogPost': [{'@type': 'BlogPosting', 'headline': p['title'], 'url': f'{SITE}/blog/{p["slug"]}/', 'datePublished': DATE} for p in POSTS]}]
-    cards = ''.join(f'<a class="pcard" href="/blog/{p["slug"]}/"><h2>{e(p["title"])}</h2><p>{e(p["desc"])}</p><p class="meta" style="margin-top:8px">{p["read"]} min de lecture</p></a>' for p in POSTS)
+           'blogPost': [{'@type': 'BlogPosting', 'headline': p['title'], 'url': f'{SITE}/blog/{p["slug"]}/', 'datePublished': p['date']} for p in POSTS]}]
+    card = lambda p: f'<a class="pcard" href="/blog/{p["slug"]}/"><h3>{e(p["title"])}</h3><p>{e(p["desc"])}</p><p class="meta" style="margin-top:8px">{p["read"]} min de lecture</p></a>'
+    cards = ('<h2>Se lancer à son compte</h2><div class="plist">' + ''.join(card(p) for p in POSTS if p['serie'] == 'lancement') + '</div>'
+             '<h2>Devis, acompte et litiges</h2><div class="plist">' + ''.join(card(p) for p in POSTS if p['serie'] == 'devis') + '</div>')
     return head(title, desc, url, ld).replace('og:type" content="article"', 'og:type" content="website"') + f'''<main class="wrap narrow post" style="padding:26px 20px 50px">
 <div class="crumb"><a href="/">Accueil</a> › Guides</div>
-<h1>Guides du devis pour artisans</h1>
-<p class="lead">Les problèmes les plus courants autour du devis, expliqués simplement, avec les réponses aux questions que se posent les artisans et leurs clients.</p>
-<div class="plist">{cards}</div>
+<h1>Guides pour artisans</h1>
+<p class="lead">Se mettre à son compte, fixer ses prix, rédiger des devis solides et éviter les litiges : des réponses claires aux questions que se posent les artisans.</p>
+{cards}
 {CTA}
 </main>
 ''' + FOOT
@@ -118,7 +126,7 @@ if __name__ == '__main__':
     sm_path = os.path.join(ROOT, 'sitemap.xml')
     sm = open(sm_path, encoding='utf-8').read()
     sm = re.sub(r'<url><loc>[^<]*/blog/[^<]*</loc>.*?</url>', '', sm)
-    add = f'<url><loc>{SITE}/blog/</loc><lastmod>{DATE}</lastmod></url>' + ''.join(
-        f'<url><loc>{SITE}/blog/{p["slug"]}/</loc><lastmod>{DATE}</lastmod></url>' for p in POSTS)
+    add = f'<url><loc>{SITE}/blog/</loc><lastmod>{LAST}</lastmod></url>' + ''.join(
+        f'<url><loc>{SITE}/blog/{p["slug"]}/</loc><lastmod>{p["date"]}</lastmod></url>' for p in POSTS)
     open(sm_path, 'w', encoding='utf-8').write(sm.replace('</urlset>', add + '</urlset>'))
     print('blog ok', len(POSTS))
