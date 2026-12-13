@@ -851,7 +851,10 @@
                 box.innerHTML = '';
                 box.append(el('ol', { style: 'padding-inline-start:18px;margin:0 0 10px' }, el('li', { text: T('mfa.step1') }), el('li', { text: T('mfa.step2') }), el('li', { text: T('mfa.step3') })),
                     el('div', { class: 'row', style: 'gap:16px;align-items:flex-start' },
-                        el('img', { src: f.totp.qr_code, alt: 'QR code', width: 180, height: 180, style: 'background:#fff;border-radius:10px;padding:6px;border:1px solid var(--line)' }),
+                        (window.QR && f.totp.uri
+                            // QR dessiné localement à partir de l'URI (l'image fournie par Supabase ne s'affiche pas partout)
+                            ? el('div', { role: 'img', 'aria-label': 'QR code', html: window.QR.svg(f.totp.uri, 168), style: 'background:#fff;border-radius:10px;padding:6px;border:1px solid var(--line);line-height:0' })
+                            : el('img', { src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(String(f.totp.qr_code || '').replace(/^data:image\/svg\+xml;[^,]*,/, '')), alt: 'QR code', width: 180, height: 180, style: 'background:#fff;border-radius:10px;padding:6px;border:1px solid var(--line)' })),
                         el('div', {}, el('div', { class: 'small muted', text: T('mfa.manual') }), el('code', { style: 'word-break:break-all;font-size:.85rem', text: f.totp.secret }),
                             el('div', { class: 'row', style: 'margin-top:12px;gap:8px' }, code, ok))));
                 ok.onclick = async () => {
