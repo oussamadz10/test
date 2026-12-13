@@ -8,7 +8,7 @@ def svg(name):
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', 'public')
 SITE = 'https://chronodevisia.fr'
-V = '9'
+V = 17
 LANGS = ['fr', 'en', 'es', 'ar']
 PATH = {'fr': '/', 'en': '/en/', 'es': '/es/', 'ar': '/ar/'}
 OG = {'fr': 'fr_FR', 'en': 'en_GB', 'es': 'es_ES', 'ar': 'ar_AR'}

@@ -220,9 +220,9 @@
         const f = (x) => x ? CD.esc(x) : '';
         const co = [f(P.address), [f(P.postal_code), f(P.city)].filter(Boolean).join(' ')].filter(Boolean).join('<br>');
         const ids = [P.siret ? 'SIRET ' + f(P.siret) : '', P.rcs_rm ? f(P.rcs_rm) : '', P.vat_regime === 'assujetti' && P.vat_number ? 'TVA ' + f(P.vat_number) : ''].filter(Boolean).join(' · ');
-        const rows = lines.map((l) => `<tr><td>${f(l.label)}</td><td class="r">${l.qty} ${f(l.unit)}</td><td class="r">${eur(l.unitPrice)}</td><td class="r">${eur(l.qty * l.unitPrice)}</td></tr>`).join('');
+        const rows = lines.map((l) => `<tr><td>${f(l.label)}</td><td class="r">${(Number(l.qty) || 0).toLocaleString('fr-FR')} ${f(l.unit)}</td><td class="r">${eur(l.unitPrice)}</td><td class="r">${eur((Number(l.qty) || 0) * (Number(l.unitPrice) || 0))}</td></tr>`).join('');
         const steps = (d.steps || []).length ? `<p style="margin-top:12px"><b>Détail de l'intervention</b></p><ol style="margin:4px 0 0;padding-inline-start:18px">${d.steps.map((s) => '<li>' + f(s) + '</li>').join('')}</ol>` : '';
-        const vatRows = franchise ? `<tr><td colspan="2" style="font-size:10.5px">TVA non applicable, art. 293 B du CGI</td></tr>` : `<tr><td>TVA ${String(d.vatRate).replace('.', ',')} %</td><td class="r">${eur(t.vat)}</td></tr>`;
+        const vatRows = franchise ? `<tr><td colspan="2" style="font-size:10.5px">TVA non applicable, art. 293 B du CGI</td></tr>` : `<tr><td>TVA ${String(Number(d.vatRate) || 0).replace('.', ',')} %</td><td class="r">${eur(t.vat)}</td></tr>`;
         const reduced = !franchise && (Number(d.vatRate) === 10 || Number(d.vatRate) === 5.5) ? '<p>Taux réduit de TVA applicable sous réserve de la remise par le client de l\'attestation simplifiée prévue à l\'article 279-0 bis du CGI (travaux dans un logement achevé depuis plus de 2 ans).</p>' : '';
         const mark = opts.mark || '', vurl = q.verify_code ? location.origin + '/v/' + q.verify_code : '';
         const vcode = q.verify_code ? q.verify_code.slice(0, 5) + '-' + q.verify_code.slice(5) : '';
@@ -266,8 +266,8 @@
         const co = [f(S.address), [f(S.postal_code), f(S.city)].filter(Boolean).join(' ')].filter(Boolean).join('<br>');
         const ids = [S.siret ? 'SIRET ' + f(S.siret) : '', S.rcs_rm ? f(S.rcs_rm) : '', !franchise && S.vat_number ? 'TVA ' + f(S.vat_number) : ''].filter(Boolean).join(' · ');
         const due = CD.invoiceDue(inv), credit = inv.kind === 'credit', neg = (v) => credit ? '− ' + eur(v) : eur(v);
-        const rows = lines.map((l) => `<tr><td>${f(l.label)}</td><td class="r">${l.qty} ${f(l.unit)}</td><td class="r">${eur(l.unitPrice)}</td><td class="r">${eur(l.qty * l.unitPrice)}</td></tr>`).join('');
-        const vatRows = franchise ? `<tr><td colspan="2" style="font-size:10.5px">TVA non applicable, art. 293 B du CGI</td></tr>` : `<tr><td>TVA ${String(d.vatRate).replace('.', ',')} %</td><td class="r">${neg(inv.total_vat)}</td></tr>`;
+        const rows = lines.map((l) => `<tr><td>${f(l.label)}</td><td class="r">${(Number(l.qty) || 0).toLocaleString('fr-FR')} ${f(l.unit)}</td><td class="r">${eur(l.unitPrice)}</td><td class="r">${eur((Number(l.qty) || 0) * (Number(l.unitPrice) || 0))}</td></tr>`).join('');
+        const vatRows = franchise ? `<tr><td colspan="2" style="font-size:10.5px">TVA non applicable, art. 293 B du CGI</td></tr>` : `<tr><td>TVA ${String(Number(d.vatRate) || 0).replace('.', ',')} %</td><td class="r">${neg(inv.total_vat)}</td></tr>`;
         const ded = (d.deductions || []).map((x) => `<tr><td>Acompte ${f(x.number)}</td><td class="r">− ${eur(x.ttc)}</td></tr>`).join('');
         const reduced = !franchise && (Number(d.vatRate) === 10 || Number(d.vatRate) === 5.5) ? '<p>Taux réduit de TVA appliqué sur la base de l\'attestation remise par le client (art. 279-0 bis du CGI).</p>' : '';
         const mark = opts.mark || '';

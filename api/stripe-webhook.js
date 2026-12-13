@@ -44,6 +44,7 @@ module.exports = async (req, res) => {
     if (req.method !== 'POST') return S.send(res, 405, { error: 'Méthode non autorisée' });
     try {
         const raw = await S.readRaw(req, 1e6);
+        if (!S.env('STRIPE_WEBHOOK_SECRET')) { console.error('[stripe-webhook] STRIPE_WEBHOOK_SECRET manquant'); return S.send(res, 503, { error: 'Webhook non configuré' }); }
         if (!verify(raw, req.headers['stripe-signature'], S.env('STRIPE_WEBHOOK_SECRET'))) return S.send(res, 400, { error: 'Signature invalide' });
         const ev = JSON.parse(raw);
         const o = ev.data && ev.data.object;

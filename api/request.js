@@ -46,11 +46,11 @@ module.exports = async (req, res) => {
             artisan_id: p.id, client_name: S.str(b.name, 100), client_email: email, client_phone: S.str(b.phone, 30), client_city: S.str(b.city, 80),
             description: S.text(b.description, 2500), photos_count: Math.min(5, Number(b.photosCount) || 0),
             estimate: { title: S.str(e.title, 140), summary: S.str(e.summary, 700), totalHt: Number(e.totalHt) || 0, hours: Number(e.hours) || 0,
-                lines: Array.isArray(e.lines) ? e.lines.slice(0, 50) : [], steps: Array.isArray(e.steps) ? e.steps.slice(0, 20).map((s) => S.str(s, 300)) : [],
+                lines: Array.isArray(e.lines) ? e.lines.slice(0, 50).filter((l) => l && typeof l === 'object').map((l) => ({ kind: ['labor', 'material', 'travel', 'other'].includes(l.kind) ? l.kind : 'other', label: S.str(l.label, 200), qty: Math.max(0, Math.min(1e6, Number(l.qty) || 0)), unit: S.str(l.unit, 20), unitPrice: Math.max(0, Math.min(1e7, Number(l.unitPrice) || 0)) })) : [], steps: Array.isArray(e.steps) ? e.steps.slice(0, 20).map((s) => S.str(s, 300)) : [],
                 photoFindings: Array.isArray(e.photoFindings) ? e.photoFindings.slice(0, 8).map((s) => S.str(s, 300)) : [], investment: S.str(e.investment, 40), kind: b.kind === 'visit' ? 'visit' : 'estimate' }
         };
         const saved = await S.sb('/rest/v1/requests', { method: 'POST', body: row, headers: { Prefer: 'return=representation' } });
-        await notify(p, row, S.env('SITE_URL') || 'https://' + (req.headers['x-forwarded-host'] || req.headers.host));
+        await notify(p, row, S.siteOf(req));
         return S.send(res, 200, { ok: true, id: saved && saved[0] && saved[0].id });
     } catch (e) { console.error('[request] ' + e.message); return S.send(res, 500, { error: 'Envoi impossible, réessayez.' }); }
 };

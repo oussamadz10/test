@@ -21,7 +21,7 @@ module.exports = async (req, res) => {
         const p = await S.getProfile(user.id);
         if (!p) return S.send(res, 404, { error: 'Profil introuvable.' });
         const b = await S.readJson(req);
-        const site = S.env('SITE_URL') || 'https://' + (req.headers['x-forwarded-host'] || req.headers.host);
+        const site = S.siteOf(req);
 
         if (b.action === 'status') {
             const acc = S.access(p);
