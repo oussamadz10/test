@@ -228,6 +228,7 @@ def page(l):
 <link rel="stylesheet" href="/assets/app.css?v={V}">
 {''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in ld)}
 <script defer src="/_vercel/insights/script.js"></script>
+<script defer src="/assets/consent.js?v=1"></script>
 </head>
 <body>
 <header class="top"><div class="wrap">
