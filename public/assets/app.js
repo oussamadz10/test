@@ -715,15 +715,24 @@
                 ? el('button', { class: 'btn btn-l btn-sm', onclick: async () => { await CD.db('/invoices?id=eq.' + id, { method: 'PATCH', body: { status: 'issued' } }); invoiceView(id); } }, T('inv.unpay'))
                 : el('div', { class: 'row', style: 'gap:6px' }, method, el('button', { class: 'btn btn-p btn-sm', onclick: async () => { await CD.db('/invoices?id=eq.' + id, { method: 'PATCH', body: { status: 'paid', paid_at: new Date().toISOString(), payment_method: method.value } }); toast(T('saved')); invoiceView(id); } }, CD.icon('check'), T('inv.markPaid')));
             // Fichier XML à enregistrer (pas à afficher) : il est destiné au logiciel du comptable
-            const xml = async () => {
-                const name = inv.number + '_factur-x.xml', data = CD.facturX(inv);
-                const file = typeof File === 'function' ? new File([data], name, { type: 'application/xml' }) : null;
+            const saveFile = async (name, data, type, msg) => {
+                const file = typeof File === 'function' ? new File([data], name, { type }) : null;
                 if (file && navigator.canShare && navigator.canShare({ files: [file] }) && /iphone|ipad|ipod|android/i.test(navigator.userAgent)) {
                     try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e.name === 'AbortError') return; }
                 }
                 const a = el('a', { href: URL.createObjectURL(new Blob([data], { type: 'application/octet-stream' })), download: name });
                 document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
-                toast(T('inv.xmlSaved', { name }), 5000);
+                toast(msg, 5000);
+            };
+            const xml = () => { const name = String(inv.number || 'facture').replace(/[^A-Za-z0-9._-]+/g, '_') + '_factur-x.xml'; return saveFile(name, CD.facturX(inv), 'application/xml', T('inv.xmlSaved', { name })); };
+            const fxPdf = async (e) => {
+                const b = e.currentTarget; busy(b, true);
+                try {
+                    if (!CD.facturXPdf) throw new Error('module');
+                    const bytes = await CD.facturXPdf(inv, { mark: docMark() }), name = CD.facturXPdfName(inv);
+                    await saveFile(name, bytes, 'application/pdf', T('inv.fxPdfSaved', { name }));
+                } catch (err) { console.error(err); toast(T('inv.fxPdfErr'), 6000); }
+                busy(b, false);
             };
             main.append(el('div', { class: 'row between no-print', style: 'margin-bottom:14px' },
                 el('a', { class: 'btn btn-g btn-sm', href: '#invoices' }, CD.icon('back', 'flip'), T('nav.invoices')),
@@ -731,7 +740,8 @@
                     el('button', { class: 'btn btn-p btn-sm', onclick: () => { const o = document.title; document.title = 'Facture ' + inv.number; print(); setTimeout(() => { document.title = o; }, 500); } }, CD.icon('printer'), T('q.pdf')),
                     el('button', { class: 'btn btn-l btn-sm', onclick: () => sendPanel.classList.toggle('hidden') }, CD.icon('mail'), T('inv.send')),
                     st === 'issued' || st === 'late' ? el('button', { class: 'btn btn-l btn-sm', onclick: () => remindPanel.classList.toggle('hidden') }, CD.icon('mail'), T('inv.remind')) : '',
-                    el('button', { class: 'btn btn-l btn-sm', title: T('inv.xmlHint'), onclick: xml }, CD.icon('file'), T('inv.xml')),
+                    el('button', { class: 'btn btn-l btn-sm', title: T('inv.fxPdfHint'), onclick: fxPdf }, CD.icon('file'), T('inv.fxPdf')),
+                    el('button', { class: 'btn btn-g btn-sm', title: T('inv.xmlHint'), onclick: xml }, T('inv.xml')),
                     inv.quote_id ? el('a', { class: 'btn btn-g btn-sm', href: '#quote/' + inv.quote_id }, T('inv.seeQuote')) : '',
                     st === 'credit' || st === 'cancelled' ? '' : correct)),
                 related, sendPanel, remindPanel,

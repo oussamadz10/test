@@ -300,7 +300,7 @@
     // Données de la facture au format Factur-X / ZUGFeRD (CII, profil EN 16931)
     CD.facturX = function (inv) {
         const d = inv.data || {}, S = d.seller || {}, franchise = S.vat_regime === 'franchise';
-        const x = (v) => String(v == null ? '' : v).replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' }[c]));
+        const x = (v) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '').replace(/[<>&"']/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' }[c]));
         const a = (n) => (Math.round((Number(n) || 0) * 100) / 100).toFixed(2);
         const dt = (s) => String(s || '').slice(0, 10).replace(/-/g, '');
         const cat = franchise ? 'E' : 'S', rate = franchise ? 0 : Number(d.vatRate) || 0;

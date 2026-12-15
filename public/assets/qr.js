@@ -1249,7 +1249,12 @@ module.exports = QRCode;
 return module.exports; })();
 var QRCode = M['index'], ECL = M['QRErrorCorrectLevel'];
 // SVG carré (chemin unique) pour un texte, niveau de correction M
-window.QR = { svg: function (text, size) {
+window.QR = { matrix: function (text) {
+  var q = new QRCode(-1, ECL.M); q.addData(text); q.make();
+  var n = q.getModuleCount(), m = [];
+  for (var r = 0; r < n; r++) { m.push([]); for (var c = 0; c < n; c++) m[r].push(q.isDark(r, c)); }
+  return m;
+}, svg: function (text, size) {
   var q = new QRCode(-1, ECL.M); q.addData(text); q.make();
   var n = q.getModuleCount(), b = 2, d = '';
   for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) d += 'M' + (c + b) + ' ' + (r + b) + 'h1v1h-1z';
