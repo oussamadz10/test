@@ -825,13 +825,19 @@
     // ---------- double authentification ----------
     function mfaLoginView(factor) {
         $('#logout').classList.remove('hidden');
-        const code = input('', { inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 6, placeholder: '123456', style: 'font-size:1.4rem;letter-spacing:.3em;text-align:center' });
+        const code = input('', { inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 12, placeholder: '123456', style: 'font-size:1.4rem;letter-spacing:.3em;text-align:center' });
+        code.addEventListener('input', () => { const v = code.value.replace(/\D/g, '').slice(0, 6); if (v !== code.value) code.value = v; });
         const go = el('button', { class: 'btn btn-p btn-lg', type: 'submit', text: T('mfa.verify') }), msg = el('div');
         root.innerHTML = '';
         root.append(el('div', { class: 'auth' }, el('form', { class: 'card', onsubmit: async (e) => {
             e.preventDefault(); msg.innerHTML = ''; busy(go, true);
-            try { await CD.mfa.verify(factor.id, code.value); boot(); }
-            catch (err) { msg.append(el('div', { class: 'alert err', text: T('mfa.bad') })); busy(go, false, T('mfa.verify')); code.select(); }
+            try { await CD.mfa.verifyAny(code.value); boot(); return; }
+            catch (err) {
+                const k = err.code === 'format' ? 'mfa.format' : err.status === 429 ? 'mfa.tooMany' : err.status === 401 || err.status === 403 ? 'err.session' : err.status === 422 || err.code === 'mfa_verification_failed' ? 'mfa.bad' : null;
+                msg.append(el('div', { class: 'alert err', text: k ? T(k) : err.message }));
+                if (k === 'mfa.bad') msg.append(el('div', { class: 'alert info', style: 'margin-top:8px' }, el('b', { text: T('mfa.helpTitle') }), el('ul', { style: 'margin:6px 0 0;padding-inline-start:18px' }, el('li', { text: T('mfa.help1') }), el('li', { text: T('mfa.help2') }), el('li', { text: T('mfa.help3') }))));
+                busy(go, false, T('mfa.verify')); code.value = ''; code.focus();
+            }
         } }, el('h1', { style: 'font-size:1.4rem' }, CD.icon('lock'), ' ', T('mfa.title')), el('p', { class: 'muted', text: T('mfa.loginHint') }), code, msg,
             el('div', { class: 'row', style: 'margin-top:12px' }, go, el('button', { class: 'btn btn-g', type: 'button', text: T('logout'), onclick: async () => { await CD.auth.signOut(); location.reload(); } })))));
         setTimeout(() => code.focus(), 50);

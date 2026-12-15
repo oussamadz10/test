@@ -124,7 +124,7 @@
             body: body ? JSON.stringify(body) : undefined
         });
         const j = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(j.error_description || j.msg || j.message || ('Erreur ' + r.status));
+        if (!r.ok) { const e = new Error(j.error_description || j.msg || j.message || ('Erreur ' + r.status)); e.status = r.status; e.code = j.error_code || j.code || ''; throw e; }
         return j;
     }
     CD.auth = {
@@ -168,9 +168,22 @@
         async verify(factorId, code) {
             const tok = await CD.token();
             const ch = await authFetch('/factors/' + factorId + '/challenge', {}, { token: tok });
-            const j = await authFetch('/factors/' + factorId + '/verify', { challenge_id: ch.id, code: String(code).replace(/\s/g, '') }, { token: tok });
+            const j = await authFetch('/factors/' + factorId + '/verify', { challenge_id: ch.id, code: String(code).replace(/\D/g, '') }, { token: tok });
             if (j.access_token) saveSession(j);
             return j;
+        },
+        // Connexion : essaie le code sur chaque facteur vérifié, du plus récent au plus ancien
+        // (cas d'un compte qui a plusieurs entrées « ChronoDevis » dans l'application d'authentification)
+        async verifyAny(code) {
+            code = String(code || '').replace(/\D/g, '');
+            if (code.length !== 6) { const e = new Error('format'); e.code = 'format'; throw e; }
+            const list = (await this.verified()).sort((a, b) => String(b.created_at).localeCompare(String(a.created_at))).slice(0, 5);
+            let last = null;
+            for (const f of list) {
+                try { return await this.verify(f.id, code); }
+                catch (e) { last = e; if (e.code !== 'mfa_verification_failed' && e.status !== 422) throw e; }
+            }
+            throw last || new Error('no factor');
         },
         async unenroll(factorId) { const j = await authFetch('/factors/' + factorId, null, { method: 'DELETE', token: await CD.token() }); return j; },
         // Session à confirmer par code ? (facteur vérifié mais session de niveau 1)
