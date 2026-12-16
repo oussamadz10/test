@@ -1,0 +1,31 @@
+# ChronoDevis
+
+> ChronoDevis est un logiciel en ligne de devis et de factures pour les artisans et les entreprises du bâtiment en France (plombiers, électriciens, maçons, peintres, menuisiers, couvreurs…), de la micro-entreprise à la SAS. L'intelligence artificielle chiffre la main d'œuvre, les fournitures et le déplacement à partir d'une description ou d'une photo du chantier, puis génère un devis conforme au droit français.
+
+Informations clés :
+- Site : https://www.chronodevisia.fr — application web, installable sur Android et iPhone.
+- Tarifs : formule Essentiel 19 € / mois, formule Pro 39 € / mois (-20 % en annuel). Essai gratuit de 7 jours, sans carte bancaire, sans engagement.
+- Devis conformes : numérotation, mentions légales, régimes de TVA (20 %, 10 %, 5,5 % ou franchise art. 293 B du CGI), assurance décennale, bon pour accord, signature en ligne par le client.
+- Factures, factures d'acompte, de solde et avoirs ; export Factur-X (PDF/A-3, profil EN 16931) pour la facturation électronique. ChronoDevis n'est pas une plateforme agréée : la transmission officielle passe par la plateforme agréée choisie par l'artisan.
+- Sécurité : QR code de vérification sur chaque facture (le client vérifie le document et l'IBAN), double authentification, données hébergées en Europe.
+- Page client personnelle : les particuliers décrivent leur besoin et envoient une demande de devis à l'artisan.
+- Interface en français, anglais, espagnol et arabe ; devis édités en français.
+- Contact : contact@chronodevisia.fr
+
+## Guides pour les artisans
+
+- [Facturation électronique 2026-2027 : ce qui change pour les artisans](https://www.chronodevisia.fr/blog/facturation-electronique-artisan-2026-2027/): calendrier, plateforme agréée, Factur-X, clients particuliers et e-reporting.
+- [Se mettre à son compte comme artisan en 2026 : les 7 étapes](https://www.chronodevisia.fr/blog/devenir-artisan-a-son-compte-etapes/): qualification, statut, guichet unique, ACRE, décennale, banque, devis.
+- [Micro-entreprise artisan 2026 : les chiffres](https://www.chronodevisia.fr/blog/micro-entreprise-artisan-2026-chiffres/): plafond 83 600 €, cotisations, franchise de TVA, ACRE, CFE.
+- [Assurance décennale et RC Pro de l'artisan débutant](https://www.chronodevisia.fr/blog/assurance-decennale-rc-pro-artisan-debutant/)
+- [Calculer son taux horaire d'artisan](https://www.chronodevisia.fr/blog/calculer-taux-horaire-artisan-debutant/)
+- [Trouver ses premiers clients](https://www.chronodevisia.fr/blog/trouver-premiers-clients-artisan/)
+- [Les mentions obligatoires du devis d'artisan](https://www.chronodevisia.fr/blog/mentions-obligatoires-devis-artisan/)
+- [Devis signé, droit de rétractation et acompte](https://www.chronodevisia.fr/blog/devis-signe-retractation-acompte/)
+- [Travaux supplémentaires : quand le devis est dépassé](https://www.chronodevisia.fr/blog/travaux-supplementaires-devis-depasse/)
+- [Devis sans réponse et factures impayées](https://www.chronodevisia.fr/blog/client-ne-paie-pas-devis-facture-impayee/)
+
+## Optional
+
+- [Tous les guides](https://www.chronodevisia.fr/blog/)
+- [Mentions légales, CGV et confidentialité](https://www.chronodevisia.fr/legal.html)

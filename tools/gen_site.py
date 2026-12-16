@@ -205,6 +205,9 @@ def page(l):
     ld = [{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "ChronoDevis", "applicationCategory": "BusinessApplication",
            "operatingSystem": "Web, Android, iOS", "inLanguage": l, "url": url, "description": d['desc'],
            "offers": [{"@type": "Offer", "name": "Essentiel", "price": "19.00", "priceCurrency": "EUR"}, {"@type": "Offer", "name": "Pro", "price": "39.00", "priceCurrency": "EUR"}]},
+          {"@context": "https://schema.org", "@type": "Organization", "name": "ChronoDevis", "url": SITE + "/", "logo": SITE + "/icons/icon-512.png",
+           "email": "contact@chronodevisia.fr", "description": "Logiciel de devis et factures pour artisans du bâtiment (France).",
+           "sameAs": ["https://www.facebook.com/profile.php?id=61551553052779", "https://fr.trustpilot.com/review/chronodevisia.fr"]},
           {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": l,
            "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in d['faq']]}]
     langsel = ''.join(f'<option value="{PATH[x]}"{" selected" if x == l else ""}>{NAME[x]}</option>' for x in LANGS)

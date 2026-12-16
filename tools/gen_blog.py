@@ -4,9 +4,11 @@ A lancer après gen_site.py :  python3 tools/gen_blog.py"""
 import os, json, html, re
 from blog_posts import POSTS as _P1, DATE, DATE_FR
 from blog_posts_lancement import POSTS2 as _P2
+from blog_posts_reforme import POSTS3 as _P3
+from blog_bref import BREF
 for _p in _P1: _p.setdefault('date', DATE); _p.setdefault('date_fr', DATE_FR); _p.setdefault('serie', 'devis')
 for _p in _P2: _p.setdefault('serie', 'lancement')
-POSTS = _P2 + _P1                      # les plus récents d'abord
+POSTS = _P3 + _P2 + _P1                # les plus récents d'abord
 LAST = max(p['date'] for p in POSTS)
 
 SITE = 'https://www.chronodevisia.fr'
@@ -25,6 +27,8 @@ CSS = '''
 .cta{background:var(--accbg);border:1px solid #fed7aa;border-radius:16px;padding:22px;margin:36px 0}
 .cta h3{margin:0 0 6px}.cta p{margin:0 0 14px}
 .faq p{margin:10px 0 0}
+.bref{background:#f8fafc;border:1px solid var(--line);border-left:4px solid var(--acc2);border-radius:12px;padding:14px 18px;margin:18px 0 8px}
+.bref strong{display:block;margin-bottom:6px;color:var(--ink)}.bref ul{margin:0;padding-left:20px}.bref li{margin:4px 0}
 .note{font-size:.82rem;color:var(--mute);border-top:1px solid var(--line);padding-top:14px;margin-top:30px}
 .plist{display:grid;gap:14px;margin-top:22px}
 .pcard{display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;transition:border-color .15s}
@@ -65,11 +69,17 @@ CTA = '''<div class="cta"><h3>Des devis complets en 2 minutes</h3><p>ChronoDevis
 def faq_html(faq):
     return ''.join(f'<details class="faq"><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in faq)
 
+def bref_html(p):
+    b = BREF.get(p['slug'])
+    if not b: return ''
+    return '<div class="bref" id="essentiel"><strong>L\'essentiel en 30 secondes</strong><ul>' + ''.join(f'<li>{e(x)}</li>' for x in b) + '</ul></div>'
+
 def article(p):
     url = f'{SITE}/blog/{p["slug"]}/'
     ld = [
         {'@context': 'https://schema.org', '@type': 'BlogPosting', 'headline': p['title'], 'description': p['desc'],
-         'datePublished': p['date'], 'dateModified': p['date'], 'inLanguage': 'fr-FR', 'mainEntityOfPage': url,
+         'datePublished': p['date'], 'dateModified': p.get('modified', p['date']), 'inLanguage': 'fr-FR', 'mainEntityOfPage': url,
+         'abstract': ' '.join(BREF.get(p['slug'], [])) or p['desc'],
          'image': f'{SITE}/icons/og.png',
          'author': {'@type': 'Organization', 'name': 'ChronoDevis', 'url': SITE},
          'publisher': {'@type': 'Organization', 'name': 'ChronoDevis', 'logo': {'@type': 'ImageObject', 'url': f'{SITE}/icons/icon-192.png'}}},
@@ -88,6 +98,7 @@ def article(p):
 <h1>{e(p["title"])}</h1>
 <p class="meta">Mis à jour le {p["date_fr"]} · {p["read"]} min de lecture</p>
 <p class="lead">{e(p["lead"])}</p>
+{bref_html(p)}
 {p["body"].strip()}
 {CTA}
 <h2 id="faq">Questions fréquentes</h2>
@@ -108,7 +119,7 @@ def index():
            'blogPost': [{'@type': 'BlogPosting', 'headline': p['title'], 'url': f'{SITE}/blog/{p["slug"]}/', 'datePublished': p['date']} for p in POSTS]}]
     card = lambda p: f'<a class="pcard" href="/blog/{p["slug"]}/"><h3>{e(p["title"])}</h3><p>{e(p["desc"])}</p><p class="meta" style="margin-top:8px">{p["read"]} min de lecture</p></a>'
     cards = ('<h2>Se lancer à son compte</h2><div class="plist">' + ''.join(card(p) for p in POSTS if p['serie'] == 'lancement') + '</div>'
-             '<h2>Devis, acompte et litiges</h2><div class="plist">' + ''.join(card(p) for p in POSTS if p['serie'] == 'devis') + '</div>')
+             '<h2>Devis, factures et litiges</h2><div class="plist">' + ''.join(card(p) for p in POSTS if p['serie'] == 'devis') + '</div>')
     return head(title, desc, url, ld).replace('og:type" content="article"', 'og:type" content="website"') + f'''<main class="wrap narrow post" style="padding:26px 20px 50px">
 <div class="crumb"><a href="/">Accueil</a> › Guides</div>
 <h1>Guides pour artisans</h1>
