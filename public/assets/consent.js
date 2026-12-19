@@ -1,4 +1,4 @@
-// ChronoDevis – consentement aux cookies de mesure d'audience (Google Tag Manager)
+// ChronoDevis – consentement aux cookies de mesure d'audience (Google Tag Manager) et au pixel Meta (mpx.js)
 // Conforme aux recommandations CNIL : rien n'est chargé avant le choix, « Refuser » aussi visible
 // qu'« Accepter », choix conservé 6 mois, modifiable à tout moment (lien « Cookies » du pied de page).
 // Chargé uniquement sur les pages publiques (accueil, guides, pages légales), jamais dans l'espace client.
@@ -8,10 +8,10 @@
   var MAX_AGE = 1000 * 60 * 60 * 24 * 182;   // 6 mois
 
   var T = {
-    fr: { txt: 'Nous utilisons des cookies de mesure d\'audience (Google) pour comprendre comment le site est utilisé. Ils ne sont déposés qu\'avec votre accord.', ok: 'Accepter', no: 'Refuser', more: 'En savoir plus', link: 'Cookies' },
-    en: { txt: 'We use audience measurement cookies (Google) to understand how the site is used. They are only set with your consent.', ok: 'Accept', no: 'Decline', more: 'Learn more', link: 'Cookies' },
-    es: { txt: 'Usamos cookies de medición de audiencia (Google) para entender cómo se utiliza el sitio. Solo se instalan con su consentimiento.', ok: 'Aceptar', no: 'Rechazar', more: 'Más información', link: 'Cookies' },
-    ar: { txt: 'نستخدم ملفات تعريف الارتباط لقياس الزيارات (Google) لفهم طريقة استخدام الموقع. لا تُحفظ إلا بموافقتك.', ok: 'قبول', no: 'رفض', more: 'اعرف المزيد', link: 'ملفات تعريف الارتباط' }
+    fr: { txt: 'Nous utilisons des cookies de mesure d\'audience (Google) et de mesure publicitaire (Meta) pour comprendre comment le site est utilisé et l\'efficacité de nos publicités. Ils ne sont déposés qu\'avec votre accord.', ok: 'Accepter', no: 'Refuser', more: 'En savoir plus', link: 'Cookies' },
+    en: { txt: 'We use audience measurement cookies (Google) and advertising measurement cookies (Meta) to understand how the site is used and how well our ads work. They are only set with your consent.', ok: 'Accept', no: 'Decline', more: 'Learn more', link: 'Cookies' },
+    es: { txt: 'Usamos cookies de medición de audiencia (Google) y de medición publicitaria (Meta) para entender cómo se utiliza el sitio y la eficacia de nuestros anuncios. Solo se instalan con su consentimiento.', ok: 'Aceptar', no: 'Rechazar', more: 'Más información', link: 'Cookies' },
+    ar: { txt: 'نستخدم ملفات تعريف الارتباط لقياس الزيارات (Google) وقياس الإعلانات (Meta) لفهم طريقة استخدام الموقع وفعالية إعلاناتنا. لا تُحفظ إلا بموافقتك.', ok: 'قبول', no: 'رفض', more: 'اعرف المزيد', link: 'ملفات تعريف الارتباط' }
   };
   var lang = (document.documentElement.lang || 'fr').slice(0, 2);
   var t = T[lang] || T.fr;
@@ -33,7 +33,8 @@
   var loaded = false;
   function loadGtm() {
     if (loaded) return; loaded = true;
-    gtag('consent', 'update', { analytics_storage: 'granted' });   // mesure d'audience uniquement, pas de publicité
+    gtag('consent', 'update', { analytics_storage: 'granted' });   // Google : mesure d'audience uniquement
+    if (window.cdMeta) window.cdMeta('PageView');                    // Meta : mesure des publicités (mpx.js)
     window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
     var s = document.createElement('script');
     s.async = true;
@@ -77,7 +78,7 @@
       b.addEventListener('click', fn);
       return b;
     }
-    box.appendChild(btn(t.no, false, function () { var was = loaded; save('no'); clearGaCookies(); hide(); if (was) location.reload(); }));
+    box.appendChild(btn(t.no, false, function () { var was = loaded; save('no'); clearGaCookies(); if (window.cdMetaClear) window.cdMetaClear(); hide(); if (was) location.reload(); }));
     box.appendChild(btn(t.ok, true, function () { save('yes'); hide(); loadGtm(); }));
     bar.appendChild(p); bar.appendChild(box);
     document.body.appendChild(bar);

@@ -1,6 +1,6 @@
 // ChronoDevis AI – service worker : ouverture rapide et page hors connexion. Ne touche jamais à /api.
-var VERSION = 'chronodevis-v27';
-var CORE = ['/offline.html', '/offline.js', '/icons/icon-192.png', '/assets/app.css?v=12', '/assets/core.js?v=19', '/assets/i18n.js?v=21', '/assets/qr.js?v=2', '/assets/facturx-pdf.js?v=1', '/assets/app.js?v=22'];
+var VERSION = 'chronodevis-v28';
+var CORE = ['/offline.html', '/offline.js', '/icons/icon-192.png', '/assets/app.css?v=12', '/assets/core.js?v=19', '/assets/i18n.js?v=21', '/assets/qr.js?v=2', '/assets/facturx-pdf.js?v=1', '/assets/mpx.js?v=1', '/assets/app.js?v=23'];
 var CDN = /^https:\/\/(cdn\.tailwindcss\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));
