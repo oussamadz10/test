@@ -8,10 +8,10 @@
   var MAX_AGE = 1000 * 60 * 60 * 24 * 182;   // 6 mois
 
   var T = {
-    fr: { txt: 'Nous utilisons des cookies de mesure d\'audience (Google) et de mesure publicitaire (Meta) pour comprendre comment le site est utilisé et l\'efficacité de nos publicités. Ils ne sont déposés qu\'avec votre accord.', ok: 'Accepter', no: 'Refuser', more: 'En savoir plus', link: 'Cookies' },
-    en: { txt: 'We use audience measurement cookies (Google) and advertising measurement cookies (Meta) to understand how the site is used and how well our ads work. They are only set with your consent.', ok: 'Accept', no: 'Decline', more: 'Learn more', link: 'Cookies' },
-    es: { txt: 'Usamos cookies de medición de audiencia (Google) y de medición publicitaria (Meta) para entender cómo se utiliza el sitio y la eficacia de nuestros anuncios. Solo se instalan con su consentimiento.', ok: 'Aceptar', no: 'Rechazar', more: 'Más información', link: 'Cookies' },
-    ar: { txt: 'نستخدم ملفات تعريف الارتباط لقياس الزيارات (Google) وقياس الإعلانات (Meta) لفهم طريقة استخدام الموقع وفعالية إعلاناتنا. لا تُحفظ إلا بموافقتك.', ok: 'قبول', no: 'رفض', more: 'اعرف المزيد', link: 'ملفات تعريف الارتباط' }
+    fr: { txt: 'Avec votre accord, nous mesurons la fréquentation du site (Google) et l\'efficacité de nos publicités (Meta). Aucune donnée n\'est revendue et vous pouvez changer d\'avis à tout moment (lien « Cookies » en bas de page).', ok: 'Accepter', no: 'Refuser', more: 'En savoir plus', link: 'Cookies' },
+    en: { txt: 'With your consent, we measure site traffic (Google) and how well our ads work (Meta). No data is sold, and you can change your mind at any time (\u201cCookies\u201d link at the bottom of the page).', ok: 'Accept', no: 'Decline', more: 'Learn more', link: 'Cookies' },
+    es: { txt: 'Con su consentimiento, medimos el tráfico del sitio (Google) y la eficacia de nuestros anuncios (Meta). No vendemos ningún dato y puede cambiar de opinión en cualquier momento (enlace «Cookies» al pie de página).', ok: 'Aceptar', no: 'Rechazar', more: 'Más información', link: 'Cookies' },
+    ar: { txt: 'بموافقتك، نقيس عدد زيارات الموقع (Google) وفعالية إعلاناتنا (Meta). لا نبيع أي بيانات، ويمكنك تغيير رأيك في أي وقت (رابط «ملفات تعريف الارتباط» أسفل الصفحة).', ok: 'قبول', no: 'رفض', more: 'اعرف المزيد', link: 'ملفات تعريف الارتباط' }
   };
   var lang = (document.documentElement.lang || 'fr').slice(0, 2);
   var t = T[lang] || T.fr;
@@ -61,7 +61,7 @@
     bar = document.createElement('div');
     bar.setAttribute('role', 'dialog');
     bar.setAttribute('aria-label', t.link);
-    bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;max-width:720px;margin:0 auto;background:#fff;color:#0f172a;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 10px 30px rgba(15,23,42,.18);padding:16px 18px;font:14px/1.5 inherit;display:flex;flex-wrap:wrap;gap:12px;align-items:center';
+    bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;max-width:720px;margin:0 auto;background:#fff;color:#0f172a;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 10px 30px rgba(15,23,42,.18);padding:16px 18px;font-size:14px;line-height:1.5;font-family:inherit;display:flex;flex-wrap:wrap;gap:12px;align-items:center';
     var p = document.createElement('p');
     p.style.cssText = 'margin:0;flex:1 1 300px';
     p.textContent = t.txt + ' ';
@@ -74,7 +74,7 @@
       var b = document.createElement('button');
       b.type = 'button'; b.textContent = label;
       // même taille et même visibilité pour les deux choix (exigence CNIL)
-      b.style.cssText = 'cursor:pointer;min-width:110px;padding:10px 16px;border-radius:10px;font:600 14px inherit;border:1px solid #ea580c;' + (primary ? 'background:#ea580c;color:#fff' : 'background:#fff;color:#ea580c');
+      b.style.cssText = 'cursor:pointer;min-width:110px;padding:10px 16px;border-radius:10px;font-family:inherit;font-weight:600;font-size:14px;border:1px solid #ea580c;' + (primary ? 'background:#ea580c;color:#fff' : 'background:#fff;color:#ea580c');
       b.addEventListener('click', fn);
       return b;
     }
