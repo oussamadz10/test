@@ -61,6 +61,17 @@
     var img = new Image(1, 1);
     img.referrerPolicy = 'origin';
     img.src = 'https://www.facebook.com/tr?' + q;
+    // Copie côté serveur (API Conversions, même event_id : Meta dédoublonne) pour les
+    // navigateurs qui bloquent l'image facebook.com/tr.
+    try {
+      var cd = {};
+      Object.keys(p).forEach(function (k) { var m = /^cd\[([a-z_]+)\]$/.exec(k); if (m) cd[m[1]] = p[k]; });
+      var body = JSON.stringify({ ev: ev, eid: p.eid, dl: p.dl, fbp: p.fbp, fbc: p.fbc || '', cd: cd });
+      var blob = new Blob([body], { type: 'application/json' });
+      if (!(navigator.sendBeacon && navigator.sendBeacon('/api/meta-event', blob))) {
+        fetch('/api/meta-event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }).catch(function () {});
+      }
+    } catch (e) {}
     return true;
   };
   // Retrait du consentement : on efface le cookie _fbp

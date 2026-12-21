@@ -36,6 +36,10 @@
       "dest": "/api/stripe-webhook.js"
     },
     {
+      "src": "/api/meta-event/?",
+      "dest": "/api/config.js"
+    },
+    {
       "src": "/api/([a-z-]+)",
       "dest": "/api/$1.js"
     },
