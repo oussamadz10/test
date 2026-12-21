@@ -231,8 +231,8 @@ def page(l):
 <link rel="stylesheet" href="/assets/app.css?v={V}">
 {''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in ld)}
 <script defer src="/_vercel/insights/script.js"></script>
-<script defer src="/assets/mpx.js?v=1"></script>
-<script defer src="/assets/consent.js?v=2"></script>
+<script defer src="/assets/mpx.js?v=2"></script>
+<script defer src="/assets/consent.js?v=3"></script>
 </head>
 <body>
 <header class="top"><div class="wrap">

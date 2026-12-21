@@ -21,6 +21,23 @@
     document.cookie = '_fbp=' + v + '; Max-Age=' + (90 * 86400) + '; Path=/; SameSite=Lax; Secure';
     return v;
   }
+  // Cookie _fbc : identifiant du clic publicitaire (?fbclid=), créé seulement après accord.
+  // Permet à Meta de relier l'inscription à la publicité qui a amené le visiteur.
+  function fbc() {
+    var m = document.cookie.match(/(?:^|; )_fbc=([^;]+)/);
+    var id = null;
+    try { id = new URLSearchParams(location.search).get('fbclid'); } catch (e) {}
+    if (id && /^[A-Za-z0-9_-]{10,500}$/.test(id)) {
+      var cur = m ? decodeURIComponent(m[1]) : '';
+      if (cur.split('.').slice(3).join('.') !== id) {
+        var v = 'fb.1.' + Date.now() + '.' + id;
+        document.cookie = '_fbc=' + encodeURIComponent(v) + '; Max-Age=' + (90 * 86400) + '; Path=/; SameSite=Lax; Secure';
+        return v;
+      }
+      return cur;
+    }
+    return m ? decodeURIComponent(m[1]) : '';
+  }
   function rid() {
     var a = new Uint32Array(2);
     (window.crypto || window.msCrypto).getRandomValues(a);
@@ -34,6 +51,8 @@
       id: PIXEL_ID, ev: ev, dl: location.origin + location.pathname, rl: '', if: 'false',
       ts: String(Date.now()), eid: ev + '.' + rid(), fbp: fbp(), noscript: '1'
     };
+    var c = fbc();
+    if (c) p.fbc = c;
     data = data || {};
     Object.keys(data).forEach(function (k) {
       if (/^[a-z_]{1,30}$/.test(k) && (typeof data[k] === 'string' || typeof data[k] === 'number')) p['cd[' + k + ']'] = String(data[k]).slice(0, 100);
@@ -47,5 +66,6 @@
   // Retrait du consentement : on efface le cookie _fbp
   window.cdMetaClear = function () {
     document.cookie = '_fbp=; Max-Age=0; Path=/';
+    document.cookie = '_fbc=; Max-Age=0; Path=/';
   };
 })();
