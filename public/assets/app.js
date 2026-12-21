@@ -93,6 +93,19 @@
     const select = (val, opts) => { const s = el('select', { class: 'in' }, opts.map(([v, l]) => el('option', { value: v, text: l }))); s.value = val == null ? '' : String(val); return s; };
     const isPro = () => ['pro', 'trial'].includes(access(P).plan);
     // Anti-fraude : un devis « propre » exige un SIRET vérifié ET un abonnement payé
+    // App installée sur iPhone/iPad : window.print() n'y fait rien. On crée alors un vrai PDF,
+    // ouvert dans la feuille de partage (Enregistrer dans Fichiers, Imprimer, WhatsApp, Mail…).
+    const iosApp = () => navigator.standalone === true || (!!(window.matchMedia && matchMedia('(display-mode: standalone)').matches)
+        && (/iphone|ipad|ipod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)));
+    async function shareFile(name, data, type, msg) {
+        const file = typeof File === 'function' ? new File([data], name, { type }) : null;
+        if (file && navigator.canShare && navigator.canShare({ files: [file] }) && /iphone|ipad|ipod|android/i.test(navigator.userAgent)) {
+            try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e.name === 'AbortError') return; }
+        }
+        const a = el('a', { href: URL.createObjectURL(new Blob([data], { type: 'application/octet-stream' })), download: name });
+        document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+        toast(msg, 5000);
+    }
     const docMark = () => !P.siret_verified ? 'ENTREPRISE NON VÉRIFIÉE' : !['essentiel', 'pro'].includes(access(P).plan) ? 'DOCUMENT DE DÉMONSTRATION' : '';
     async function verifySiret(value) {
         const j = await CD.api('siret', { siret: String(value || '').replace(/\s+/g, '') }, true).catch((e) => { throw new Error(T('si.e.' + (e.code === 'busy' ? 'unavailable' : e.code || 'unavailable'))); });
@@ -566,7 +579,15 @@
             main.append(el('div', { class: 'row between no-print', style: 'margin-bottom:14px' },
                 el('a', { class: 'btn btn-g btn-sm', href: '#quotes' }, CD.icon('back', 'flip'), T('nav.quotes')),
                 el('div', { class: 'row' }, st,
-                    el('button', { class: 'btn btn-p btn-sm', onclick: () => { const o = document.title; document.title = 'Devis ' + q.number; print(); setTimeout(() => { document.title = o; }, 500); } }, CD.icon('printer'), T('q.pdf')),
+                    el('button', { class: 'btn btn-p btn-sm', onclick: async (e) => {
+                        if (iosApp() && CD.quotePdf) {
+                            const b = e.currentTarget; busy(b, true);
+                            try { const name = CD.quotePdfName(q); await shareFile(name, await CD.quotePdf(q, P, { mark: docMark() }), 'application/pdf', T('q.pdfSaved', { name })); }
+                            catch (err) { console.error(err); toast(T('q.pdfErr'), 6000); }
+                            busy(b, false); return;
+                        }
+                        const o = document.title; document.title = 'Devis ' + q.number; print(); setTimeout(() => { document.title = o; }, 500);
+                    } }, CD.icon('printer'), T('q.pdf')),
                     signBtn, invBtn,
                     el('a', { class: 'btn btn-l btn-sm', href: mail, onclick: markSent }, CD.icon('mail'), T('q.send')),
                     q.signed_at ? '' : el('a', { class: 'btn btn-l btn-sm', href: '#edit/' + id }, CD.icon('pencil'), T('q.editBtn')),
@@ -739,7 +760,7 @@
             main.append(el('div', { class: 'row between no-print', style: 'margin-bottom:14px' },
                 el('a', { class: 'btn btn-g btn-sm', href: '#invoices' }, CD.icon('back', 'flip'), T('nav.invoices')),
                 el('div', { class: 'row' }, el('span', { class: 'pill ' + INV_PILL[st], text: T('inv.st.' + st) }),
-                    el('button', { class: 'btn btn-p btn-sm', onclick: () => { const o = document.title; document.title = 'Facture ' + inv.number; print(); setTimeout(() => { document.title = o; }, 500); } }, CD.icon('printer'), T('q.pdf')),
+                    el('button', { class: 'btn btn-p btn-sm', onclick: (e) => { if (iosApp() && CD.facturXPdf) return fxPdf(e); const o = document.title; document.title = 'Facture ' + inv.number; print(); setTimeout(() => { document.title = o; }, 500); } }, CD.icon('printer'), T('q.pdf')),
                     el('button', { class: 'btn btn-l btn-sm', onclick: () => sendPanel.classList.toggle('hidden') }, CD.icon('mail'), T('inv.send')),
                     st === 'issued' || st === 'late' ? el('button', { class: 'btn btn-l btn-sm', onclick: () => remindPanel.classList.toggle('hidden') }, CD.icon('mail'), T('inv.remind')) : '',
                     el('button', { class: 'btn btn-l btn-sm', title: T('inv.fxPdfHint'), onclick: fxPdf }, CD.icon('file'), T('inv.fxPdf')),
