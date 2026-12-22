@@ -83,7 +83,7 @@
     }
     function route() {
         const [view, id] = location.hash.replace(/^#/, '').split('/');
-        ({ home: homeView, new: () => editorView(null), quotes: quotesView, quote: () => quoteView(id), invoices: invoicesView, invoice: () => invoiceView(id), correct: () => correctView(id), edit: () => editQuote(id), requests: requestsView, request: () => requestView(id), page: pageView, prices: pricesView, settings: settingsView, billing: billingView }[view] || homeView)();
+        ({ home: homeView, new: () => editorView(null, id === 'exemple' ? sampleQuote() : null), quotes: quotesView, quote: () => quoteView(id), invoices: invoicesView, invoice: () => invoiceView(id), correct: () => correctView(id), edit: () => editQuote(id), requests: requestsView, request: () => requestView(id), page: pageView, prices: pricesView, settings: settingsView, billing: billingView }[view] || homeView)();
     }
     // mot de passe : 8 caractères minimum, au moins une lettre et un chiffre (même règle côté Supabase)
     const strongPass = (v) => String(v).length >= 8 && /[A-Za-z]/.test(v) && /\d/.test(v);
@@ -259,6 +259,63 @@
             btn)));
     }
 
+    // ---------- premiers pas ----------
+    // Exemple de chantier selon le métier, pour essayer l'estimation IA dès la première visite
+    const SAMPLES = {
+        plombier: "Remplacement d'un chauffe-eau électrique 200 L vertical dans un cellier, avec groupe de sécurité neuf et évacuation de l'ancien appareil.",
+        chauffagiste: "Remplacement d'une chaudière gaz murale par une chaudière à condensation dans une maison de 100 m², avec désembouage du circuit.",
+        climaticien: "Pose d'une climatisation réversible mono-split 3,5 kW dans un salon de 30 m², unité extérieure posée au sol à 5 m.",
+        electricien: "Mise aux normes du tableau électrique d'un appartement de 60 m² : nouveau tableau 2 rangées, interrupteurs différentiels 30 mA, 8 circuits.",
+        macon: "Construction d'un muret de clôture en parpaings de 12 m de long sur 1 m de haut, avec semelle de fondation et enduit.",
+        peintre: "Peinture d'un salon de 25 m², murs et plafond : rebouchage, ponçage, sous-couche et 2 couches d'acrylique blanc mat.",
+        plaquiste: "Création d'une cloison en plaques de plâtre BA13 de 4 m × 2,5 m avec isolation phonique et un bloc-porte.",
+        carreleur: "Dépose de l'ancien sol et pose de carrelage 60×60 dans une cuisine de 15 m², plinthes comprises.",
+        menuisier: "Remplacement de 3 fenêtres PVC double vitrage 120×135 cm en rénovation, avec pose et finitions intérieures.",
+        charpentier: "Remplacement de 6 chevrons abîmés et traitement de la charpente d'un garage de 25 m².",
+        couvreur: "Remplacement de 20 tuiles cassées et révision des faîtages sur une maison de plain-pied de 90 m².",
+        facadier: "Nettoyage et ravalement d'une façade enduite de 80 m² avec traitement anti-mousse et peinture façade.",
+        serrurier: "Remplacement d'une serrure 3 points sur porte d'entrée avec cylindre de sécurité et 5 clés.",
+        vitrier: "Remplacement d'un double vitrage cassé de 100×120 cm sur une baie coulissante en aluminium.",
+        solier: "Pose de parquet stratifié dans 2 chambres (28 m² au total) avec sous-couche et plinthes.",
+        cuisiniste: "Pose d'une cuisine en kit de 3,5 m linéaires : meubles hauts et bas, plan de travail et raccordement de l'évier.",
+        paysagiste: "Création d'une pelouse de 150 m² : préparation du sol, semis et arrosage intégré simple.",
+        terrassier: "Terrassement pour une dalle de 30 m² : décapage, évacuation des terres et hérisson de 20 cm.",
+        piscine: "Remplacement du liner d'une piscine 8 × 4 m et changement des pièces à sceller.",
+        domotique: "Installation de 6 volets roulants connectés et d'une box domotique avec réglages sur smartphone.",
+        ramoneur: "Ramonage d'un conduit de cheminée et d'un conduit de chaudière fioul, avec certificat.",
+        demenageur: "Déménagement d'un T3 de 60 m² au 2e étage sans ascenseur, vers une maison à 25 km.",
+        nettoyage: "Nettoyage de fin de chantier d'une maison neuve de 110 m², vitres comprises.",
+        multiservices: "Montage de 4 meubles, pose de 3 étagères et remplacement de 2 robinets mitigeurs."
+    };
+    const DEFAULT_SAMPLE = "Rénovation d'une salle de bain de 6 m² : dépose de la baignoire, pose d'une douche à l'italienne, faïence et meuble vasque.";
+    function sampleQuote() {
+        const t = (P.trades || []).find((x) => SAMPLES[x]);
+        return { client_name: T('ob.sampleClient'), client_city: P.city || '', description: t ? SAMPLES[t] : DEFAULT_SAMPLE, sample: true };
+    }
+    // Liste « Premiers pas » de l'accueil : disparaît quand tout est fait ou si l'artisan la masque
+    function firstSteps(qs) {
+        let hidden = false; try { hidden = localStorage.getItem('cd_ob_hide_' + P.id) === '1'; } catch (e) {}
+        const steps = [
+            { done: !!(P.siret && P.address && P.insurance), label: T('ob.profile'), href: '#settings', cta: T('ob.profileCta') },
+            { done: !!P.logo_url, label: T('ob.logo'), href: '#settings', cta: T('ob.logoCta') },
+            { done: qs.length > 0, label: T('ob.first'), href: '#new/exemple', cta: T('ob.firstCta') },
+            { done: qs.some((q) => ['sent', 'accepted', 'refused'].includes(q.status)), label: T('ob.send'), href: qs[0] ? '#quote/' + qs[0].id : '#new/exemple', cta: T('ob.sendCta') }
+        ];
+        const n = steps.filter((x) => x.done).length;
+        if (hidden || n === steps.length) return '';
+        const box = el('div', { class: 'card', style: 'margin-bottom:18px' });
+        box.append(
+            el('div', { class: 'row between', style: 'gap:10px' }, el('h3', { style: 'margin:0', text: T('ob.title') }),
+                el('button', { class: 'btn btn-g btn-sm', type: 'button', text: T('ob.hide'), onclick: () => { try { localStorage.setItem('cd_ob_hide_' + P.id, '1'); } catch (e) {} box.remove(); } })),
+            el('div', { style: 'height:8px;border-radius:99px;background:#e2e8f0;overflow:hidden;margin:12px 0' }, el('div', { style: 'height:100%;background:#ea580c;width:' + Math.round(n / steps.length * 100) + '%' })),
+            el('p', { class: 'small muted', style: 'margin:0 0 6px', text: T('ob.progress', { n, total: steps.length }) }),
+            el('div', { class: 'list' }, steps.map((x) => el('div', { class: 'list-item', style: 'cursor:default' },
+                el('div', { class: 'row', style: 'gap:10px' }, el('span', { class: 'pill ' + (x.done ? 'ok' : ''), 'aria-hidden': 'true' }, CD.icon(x.done ? 'check' : 'plus')),
+                    el('span', { style: x.done ? 'text-decoration:line-through;color:#64748b' : 'font-weight:600', text: x.label })),
+                x.done ? '' : el('a', { class: 'btn btn-l btn-sm', href: x.href, text: x.cta })))));
+        return box;
+    }
+
     // ---------- accueil ----------
     async function homeView() {
         const main = shell('home', el('h1', { text: T('home.hello', { name: P.company_name }) }));
@@ -268,8 +325,8 @@
         const dash = el('div', { class: 'card dash', style: 'margin-bottom:18px' });
         const recent = el('div', { class: 'card' }, el('h3', { text: T('home.recent') }), el('div', { class: 'empty' }, el('span', { class: 'spin dk' })));
         const review = el('div');
-        const lateBox = el('div');
-        main.append(ibanPendingBanner(), lateBox, dash, review, refTeaser(), recent);
+        const lateBox = el('div'), stepsBox = el('div');
+        main.append(ibanPendingBanner(), stepsBox, lateBox, dash, review, refTeaser(), recent);
         lateInvoices(lateBox);
         dashboard(dash);
         try {
@@ -279,7 +336,8 @@
             [[T('home.statQuotes'), qs.length >= 6 ? '6+' : qs.length], [T('home.statReq'), rs.length], [T('home.statAi'), (P.ai_month === month ? P.ai_used : 0) + ' / ' + lim]]
                 .forEach(([k, v]) => stats.append(el('div', { class: 'card' }, el('div', { class: 'muted small', text: k }), el('div', { style: 'font-size:1.8rem;font-weight:800', text: v }))));
             recent.lastChild.remove();
-            if (!qs.length) recent.append(el('div', { class: 'empty', text: T('home.noQuotes') }));
+            const fs = firstSteps(qs); if (fs) stepsBox.append(fs);
+            if (!qs.length) recent.append(el('div', { class: 'empty' }, el('p', { text: T('home.noQuotes') }), el('a', { class: 'btn btn-p', href: '#new/exemple' }, CD.icon('sparkles'), T('ob.firstCta'))));
             qs.forEach((q) => recent.append(quoteItem(q)));
             reviewAsk(review, qs.length);
         } catch (e) { recent.lastChild.replaceWith(el('div', { class: 'alert err', text: e.message })); }
@@ -390,6 +448,7 @@
             el('div', { class: 'grid g2' }, field(T('f.clientName'), cName), field(T('f.email'), cEmail), field(T('f.phone'), cPhone), field(T('f.clientAddress'), cAddr))));
         // IA
         const desc = el('textarea', { class: 'in', placeholder: T('q.descPh') }); desc.value = (prefill && prefill.description) || '';
+        if (prefill && prefill.sample) main.append(el('div', { class: 'alert info', style: 'margin-bottom:16px' }, CD.icon('sparkles'), ' ', T('ob.sampleHint')));
         const type = select('reno', [['reno', T('q.reno')], ['neuf', T('q.neuf')], ['depannage', T('q.depannage')]]);
         const gamme = select('Standard', [['Standard', T('q.std')], ['Haut de gamme', T('q.premium')]]);
         const site = input(prefill && prefill.client_city, { placeholder: T('q.sitePh') });
