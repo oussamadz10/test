@@ -12,6 +12,13 @@ Informations clés :
 - Interface en français, anglais, espagnol et arabe ; devis édités en français.
 - Contact : contact@chronodevisia.fr
 
+## Exemples de devis par métier
+
+- [Devis plombier : exemple chiffré](https://www.chronodevisia.fr/blog/devis-plombier-exemple/): remplacement d'un chauffe-eau 200 L, 820 € HT, lignes détaillées et mentions.
+- [Devis électricien : exemple chiffré](https://www.chronodevisia.fr/blog/devis-electricien-exemple/): remplacement d'un tableau électrique, Consuel, différentiels 30 mA.
+- [Devis peintre : exemple au m²](https://www.chronodevisia.fr/blog/devis-peintre-exemple/): salon de 25 m², préparation, nombre de couches, calcul des surfaces.
+- [Devis maçon : exemple chiffré](https://www.chronodevisia.fr/blog/devis-macon-exemple/): muret de clôture de 12 m, fondation, évacuation des terres, décennale.
+
 ## Guides pour les artisans
 
 - [Facturation électronique 2026-2027 : ce qui change pour les artisans](https://www.chronodevisia.fr/blog/facturation-electronique-artisan-2026-2027/): calendrier, plateforme agréée, Factur-X, clients particuliers et e-reporting.

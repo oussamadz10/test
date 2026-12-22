@@ -6,9 +6,11 @@ from blog_posts import POSTS as _P1, DATE, DATE_FR
 from blog_posts_lancement import POSTS2 as _P2
 from blog_posts_reforme import POSTS3 as _P3
 from blog_bref import BREF
+from blog_posts_metiers import POSTS4 as _P4, BREF4
+BREF.update(BREF4)
 for _p in _P1: _p.setdefault('date', DATE); _p.setdefault('date_fr', DATE_FR); _p.setdefault('serie', 'devis')
 for _p in _P2: _p.setdefault('serie', 'lancement')
-POSTS = _P3 + _P2 + _P1                # les plus récents d'abord
+POSTS = _P4 + _P3 + _P2 + _P1          # les plus récents d'abord
 LAST = max(p['date'] for p in POSTS)
 
 SITE = 'https://www.chronodevisia.fr'
@@ -32,6 +34,7 @@ CSS = '''
 .note{font-size:.82rem;color:var(--mute);border-top:1px solid var(--line);padding-top:14px;margin-top:30px}
 .plist{display:grid;gap:14px;margin-top:22px}
 .pcard{display:block;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;transition:border-color .15s}
+.post .tbl{overflow-x:auto;margin:14px 0 4px}.post table{border-collapse:collapse;width:100%;font-size:.92rem}.post th,.post td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;color:var(--ink2)}.post thead th,.post tfoot th{color:var(--ink)}.post .n{text-align:right;white-space:nowrap}
 .pcard:hover{border-color:var(--acc)}.pcard h2,.pcard h3{margin:0 0 6px;font-size:1.12rem;color:var(--ink)}.pcard p{margin:0;color:var(--ink2);font-size:.95rem}
 '''
 
@@ -114,12 +117,13 @@ def article(p):
 def index():
     url = SITE + '/blog/'
     title = 'Guides pour artisans : se lancer, devis, litiges et bonnes pratiques | ChronoDevis'
-    desc = "Guides pratiques pour les artisans : se mettre à son compte, micro-entreprise 2026, décennale, taux horaire, premiers clients, mentions du devis, acompte, impayés."
+    desc = "Guides pour artisans : exemples de devis par métier, se mettre à son compte, micro-entreprise 2026, décennale, taux horaire, mentions du devis, acompte, impayés."
 
     ld = [{'@context': 'https://schema.org', '@type': 'Blog', 'name': 'Guides ChronoDevis', 'url': url, 'inLanguage': 'fr-FR',
            'blogPost': [{'@type': 'BlogPosting', 'headline': p['title'], 'url': f'{SITE}/blog/{p["slug"]}/', 'datePublished': p['date']} for p in POSTS]}]
     card = lambda p: f'<a class="pcard" href="/blog/{p["slug"]}/"><h3>{e(p["title"])}</h3><p>{e(p["desc"])}</p><p class="meta" style="margin-top:8px">{p["read"]} min de lecture</p></a>'
-    cards = ('<h2>Se lancer à son compte</h2><div class="plist">' + ''.join(card(p) for p in POSTS if p['serie'] == 'lancement') + '</div>'
+    cards = ('<h2>Devis par métier : exemples chiffrés</h2><div class="plist">' + ''.join(card(p) for p in POSTS if p['serie'] == 'metiers') + '</div>'
+             '<h2>Se lancer à son compte</h2><div class="plist">' + ''.join(card(p) for p in POSTS if p['serie'] == 'lancement') + '</div>'
              '<h2>Devis, factures et litiges</h2><div class="plist">' + ''.join(card(p) for p in POSTS if p['serie'] == 'devis') + '</div>')
     return head(title, desc, url, ld).replace('og:type" content="article"', 'og:type" content="website"') + f'''<main class="wrap narrow post" style="padding:26px 20px 50px">
 <div class="crumb"><a href="/">Accueil</a> › Guides</div>

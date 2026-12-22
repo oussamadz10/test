@@ -18,8 +18,8 @@ PRICE = {'essentiel': {'month': 19, 'year': 182}, 'pro': {'month': 39, 'year': 3
 
 T = {
  'fr': dict(
-  title='ChronoDevis – Devis artisan en 2 minutes avec l\'IA | Logiciel de devis BTP',
-  desc='Logiciel de devis pour artisans de tous les métiers : l\'IA chiffre main d\'œuvre, fournitures et déplacement à partir d\'une description ou d\'une photo. Devis conformes, page client, 7 jours gratuits sans carte.',
+  title='Logiciel de devis artisan avec IA : devis en 2 min | ChronoDevis',
+  desc='Logiciel de devis et factures pour artisans : l\'IA chiffre main d\'œuvre et fournitures à partir d\'un texte ou d\'une photo. Devis conformes, 7 jours gratuits.',
   nav_feat='Fonctionnalités', nav_price='Tarifs', nav_faq='FAQ', login='Connexion', start='Essai gratuit',
   badge='Pour tous les artisans et toutes les entreprises en France',
   h1='Vos devis en <em>2 minutes</em>, chiffrés par l\'intelligence artificielle',
@@ -54,8 +54,8 @@ T = {
   est_title='Estimation', est_total='Total estimé HT', est_more='Créez votre compte pour éditer ce devis, ajouter vos mentions et l\'envoyer.', est_cta='Créer mon compte gratuit',
  ),
  'en': dict(
-  title='ChronoDevis – Tradesman quotes in 2 minutes with AI | Quote software for France',
-  desc='Quote software for tradespeople in France: AI prices labour, materials and travel from a description or a photo. Compliant quotes, client page, 7-day free trial, no card.',
+  title='AI quote software for tradespeople in France | ChronoDevis',
+  desc='Quote and invoice software for tradespeople in France: AI prices labour and materials from a description or a photo. Compliant quotes, 7-day free trial.',
   nav_feat='Features', nav_price='Pricing', nav_faq='FAQ', login='Log in', start='Free trial',
   badge='For every trade and every business in France',
   h1='Your quotes in <em>2 minutes</em>, priced by artificial intelligence',
@@ -90,8 +90,8 @@ T = {
   est_title='Estimate', est_total='Estimated total excl. VAT', est_more='Create your account to edit this quote, add your details and send it.', est_cta='Create my free account',
  ),
  'es': dict(
-  title='ChronoDevis – Presupuestos de obra en 2 minutos con IA | Software para profesionales en Francia',
-  desc='Software de presupuestos para profesionales de todos los oficios en Francia: la IA calcula mano de obra, materiales y desplazamiento a partir de una descripción o una foto. 7 días gratis sin tarjeta.',
+  title='Presupuestos de obra en 2 minutos con IA | ChronoDevis',
+  desc='Software de presupuestos y facturas para profesionales en Francia: la IA calcula mano de obra y materiales a partir de un texto o una foto. 7 días gratis.',
   nav_feat='Funciones', nav_price='Precios', nav_faq='Preguntas', login='Entrar', start='Prueba gratis',
   badge='Para todos los oficios y todas las empresas en Francia',
   h1='Tus presupuestos en <em>2 minutos</em>, calculados por inteligencia artificial',
@@ -126,8 +126,8 @@ T = {
   est_title='Estimación', est_total='Total estimado sin IVA', est_more='Crea tu cuenta para editar este presupuesto, añadir tus datos y enviarlo.', est_cta='Crear mi cuenta gratis',
  ),
  'ar': dict(
-  title='ChronoDevis – عروض أسعار للحرفيين في دقيقتين بالذكاء الاصطناعي | برنامج عروض الأسعار في فرنسا',
-  desc='برنامج عروض أسعار لكل الحرفيين في فرنسا: الذكاء الاصطناعي يحسب اليد العاملة واللوازم والتنقل من وصف أو صورة. عروض أسعار مطابقة للقانون، صفحة للزبائن، 7 أيام مجاناً بدون بطاقة.',
+  title='عروض أسعار للحرفيين في دقيقتين بالذكاء الاصطناعي | ChronoDevis',
+  desc='برنامج عروض أسعار وفواتير للحرفيين في فرنسا: الذكاء الاصطناعي يحسب اليد العاملة واللوازم من وصف أو صورة. عروض مطابقة للقانون، 7 أيام مجاناً.',
   nav_feat='المزايا', nav_price='الأسعار', nav_faq='الأسئلة', login='تسجيل الدخول', start='تجربة مجانية',
   badge='لكل الحرف ولكل أشكال المؤسسات في فرنسا',
   h1='عروض أسعارك في <em>دقيقتين</em>، يحسبها الذكاء الاصطناعي',
@@ -296,7 +296,7 @@ def page(l):
 </div></footer>
 
 <script src="/assets/i18n.js?v=24"></script>
-<script src="/assets/core.js?v={V}"></script>
+<script src="/assets/core.js?v=20"></script>
 <script type="application/json" id="lp-data">{json.dumps({'signup': app + '&signup=1', 'demo_btn': d['demo_btn'], 'est_cta': d['est_cta'], 'est_more': d['est_more'], 'est_title': d['est_title'], 'est_total': d['est_total']}, ensure_ascii=False).replace('</', '<\\/')}</script>
 <script src="/assets/landing.js?v={V}"></script>
 </body>
