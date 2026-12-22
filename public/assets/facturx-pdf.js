@@ -13,6 +13,7 @@
     const SRI = {"lib":{"url":"/assets/vendor/pdf-lib-1.17.1.min.js","hash":"sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI"},"R":{"url":"/assets/fonts/cd-sans-R.ttf","hash":"sha384-HRRIkmxf8oABZVmi8d086pZVwFa5xjeix9JuftFqeQcUptOzbldTI0YuPSIMtLqG"},"B":{"url":"/assets/fonts/cd-sans-B.ttf","hash":"sha384-VaF2OppxYfzLQ6Ismcyt5nyHfjlRG4FqPrSKi6KCMAQ0XsIM6Tu/H+U79A634BEA"},"icc":{"url":"/assets/fonts/srgb.icc","hash":"sha384-9DUyZHYjlXwP2DU+aTO4DdOKE/Yy5gAsziJwoPD/TTZ3dgJelSdI1HuKq7SdPAmN"}};
     const W = 595.28, H = 841.89, ML = 42, MR = 42, CW = W - ML - MR, BOTTOM = 64;
     const KIND_TITLE = { invoice: 'FACTURE', deposit: "FACTURE D'ACOMPTE", balance: 'FACTURE DE SOLDE', credit: 'AVOIR', quote: 'DEVIS' };
+    const kindTitle = (inv) => (inv.kind === 'deposit' && inv.data && inv.data.situation ? 'FACTURE DE SITUATION' : KIND_TITLE[inv.kind] || 'FACTURE');
 
     // ---------- texte : Unicode -> WinAnsi (Windows-1252) ----------
     const CP = { 0x20AC: 0x80, 0x201A: 0x82, 0x0192: 0x83, 0x201E: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x02C6: 0x88, 0x2030: 0x89, 0x0160: 0x8A, 0x2039: 0x8B, 0x0152: 0x8C, 0x017D: 0x8E, 0x2018: 0x91, 0x2019: 0x92, 0x201C: 0x93, 0x201D: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02DC: 0x98, 0x2122: 0x99, 0x0161: 0x9A, 0x203A: 0x9B, 0x0153: 0x9C, 0x017E: 0x9E, 0x0178: 0x9F, 0x2212: 0x2D, 0x2010: 0x2D, 0x2011: 0x2D };
@@ -176,7 +177,7 @@ ${m.fx === false ? '' : `<rdf:Description rdf:about="" xmlns:pdfaExtension="http
         const ids = [S.siret ? 'SIRET ' + S.siret : '', S.rcs_rm || '', !franchise && S.vat_number ? 'TVA ' + S.vat_number : ''].filter(Boolean).join(' · ');
         if (ids) ly = p.lines(ML, ly, wrap(ids, LW, 8), { size: 8, color: '#4b5563' });
         const RX = W - MR, RW = CW - LW - 14; let ry = y + 16;
-        ry = p.lines(RX, ry, wrap([{ t: KIND_TITLE[inv.kind] || 'FACTURE', b: true }], RW, 17), { size: 17, align: 'right' }) + 2;
+        ry = p.lines(RX, ry, wrap([{ t: kindTitle(inv), b: true }], RW, 17), { size: 17, align: 'right' }) + 2;
         const right = [[{ t: 'N° ' }, { t: inv.number || '', b: true }], [{ t: (quote ? 'Date : ' : "Date d'émission : ") + day(inv.issue_date) }]];
         if (quote) { right.push([{ t: "Valable jusqu'au : " + day(inv.valid_until) }]); if (inv.start_date) right.push([{ t: 'Début prévu : ' + day(inv.start_date) }]); }
         if (inv.service_date) right.push([{ t: 'Date des travaux : ' + day(inv.service_date) }]);
@@ -282,7 +283,7 @@ ${m.fx === false ? '' : `<rdf:Description rdf:about="" xmlns:pdfaExtension="http
         // Pied de page
         pages.forEach((pg, i) => {
             pg.line(ML, H - 40, W - MR, H - 40, '#e5e7eb');
-            pg.text(ML, H - 28, [S.company_name, (KIND_TITLE[inv.kind] || 'FACTURE') + ' ' + (inv.number || '')].filter(Boolean).join(' – '), { size: 7.5, color: '#6b7280' });
+            pg.text(ML, H - 28, [S.company_name, kindTitle(inv) + ' ' + (inv.number || '')].filter(Boolean).join(' – '), { size: 7.5, color: '#6b7280' });
             pg.text(W - MR, H - 28, `${quote ? '' : 'Factur-X EN 16931 · '}page ${i + 1}/${pages.length}`, { size: 7.5, color: '#6b7280', align: 'right' });
         });
         return pages;
@@ -318,7 +319,7 @@ ${m.fx === false ? '' : `<rdf:Description rdf:about="" xmlns:pdfaExtension="http
         });
 
         // Métadonnées (identiques dans Info et XMP)
-        const kind = KIND_TITLE[inv.kind] || 'FACTURE', title = clean(`${kind.charAt(0) + kind.slice(1).toLowerCase()} ${inv.number || ''}`).trim();
+        const kind = kindTitle(inv), title = clean(`${kind.charAt(0) + kind.slice(1).toLowerCase()} ${inv.number || ''}`).trim();
         const quote = inv.kind === 'quote';
         const author = clean(S.company_name || '').trim(), creator = 'ChronoDevis', producer = quote ? 'ChronoDevis (pdf-lib 1.17.1)' : 'ChronoDevis Factur-X (pdf-lib 1.17.1)';
         pdf.setTitle(title, { showInWindowTitleBar: true }); if (author) pdf.setAuthor(author);
