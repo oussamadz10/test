@@ -615,7 +615,7 @@
         const st = invState(inv);
         return el('div', { class: 'list-item', onclick: () => { location.hash = 'invoice/' + inv.id; } },
             el('div', {}, el('div', { style: 'font-weight:700', text: inv.number + ' · ' + (inv.title || '') }),
-                el('div', { class: 'small muted', text: (inv.client_name || '—') + ' · ' + T(inv.kind === 'invoice' ? 'inv.full' : inv.kind === 'credit' ? 'inv.st.credit' : 'inv.' + inv.kind) + ' · ' + (st === 'credit' ? T('inv.creditFor', { number: (inv.data || {}).creditOfNumber || '' }) : st === 'cancelled' ? T('inv.st.cancelled') : st === 'paid' ? T('inv.paidOn', { date: dayFr(inv.paid_at) }) : T('inv.dueOn', { date: inv.due_date ? dayFr(inv.due_date) : T('inv.onReceipt') })) })),
+                el('div', { class: 'small muted', text: (inv.client_name || '—') + ' · ' + T(inv.kind === 'invoice' ? 'inv.full' : inv.kind === 'credit' ? 'inv.st.credit' : inv.kind === 'deposit' && (inv.data || {}).situation ? 'inv.situation' : 'inv.' + inv.kind) + ' · ' + (st === 'credit' ? T('inv.creditFor', { number: (inv.data || {}).creditOfNumber || '' }) : st === 'cancelled' ? T('inv.st.cancelled') : st === 'paid' ? T('inv.paidOn', { date: dayFr(inv.paid_at) }) : T('inv.dueOn', { date: inv.due_date ? dayFr(inv.due_date) : T('inv.onReceipt') })) })),
             el('div', { class: 'row' }, el('span', { class: 'pill ' + INV_PILL[st], text: T('inv.st.' + st) }), el('b', { style: st === 'cancelled' ? 'text-decoration:line-through;opacity:.6' : '', text: (st === 'credit' ? '− ' : '') + eur(CD.invoiceDue(inv)) })));
     }
     // Panneau « Facturer » d'un devis : facture complète, acompte ou solde
@@ -625,41 +625,83 @@
         try { existing = await CD.db('/invoices?quote_id=eq.' + q.id + '&select=*&order=created_at.asc'); } catch (e) { box.innerHTML = ''; box.append(el('div', { class: 'alert err', text: e.message })); return; }
         box.innerHTML = '';
         const deposits = existing.filter((i) => i.kind === 'deposit' && i.status !== 'cancelled');
-        const kind = select(deposits.length ? 'balance' : 'invoice', [['invoice', T('inv.full')], ['deposit', T('inv.deposit')], ['balance', T('inv.balance')]]);
-        const pct = input(30, { type: 'number', min: 1, max: 99, step: 1 });
+        // Ce qui est déjà facturé en acomptes / situations, par rapport au total HT du devis
+        const d0 = q.data || {}, rate0 = P.vat_regime === 'franchise' ? 0 : Number(d0.vatRate) || 0;
+        const baseHT = CD.totals((d0.lines || []).map((l) => ({ qty: Number(l.qty) || 0, unitPrice: Number(l.unitPrice) || 0 })), rate0).ht;
+        const r2 = (n) => Math.round(n * 100) / 100;
+        const depHT = r2(deposits.reduce((s, i) => s + (Number(i.total_ht) || 0), 0));
+        const donePct = baseHT > 0 ? depHT / baseHT * 100 : 0, restHT = r2(Math.max(0, baseHT - depHT));
+        const nSit = deposits.filter((i) => (i.data || {}).situation).length;
+        const kind = select(deposits.length ? 'balance' : 'invoice', [['invoice', T('inv.full')], ['deposit', T('inv.deposit')], ['situation', T('inv.situation')], ['balance', T('inv.balance')]]);
+        const mode = select('pct', [['pct', T('inv.modePct')], ['eur', T('inv.modeEur')]]);
+        const modeField = field(T('inv.mode'), mode);
+        const pct = input(Math.max(1, Math.min(30, Math.floor(99 - donePct))), { type: 'number', min: 1, max: 99, step: 1 });
         const pctField = field(T('inv.pct'), pct);
+        const amt = input('', { type: 'number', min: 0.01, step: 0.01, inputmode: 'decimal' });
+        const amtField = field(T(rate0 ? 'inv.amountHt' : 'inv.amount'), amt);
+        const prog = input(Math.min(99, Math.round(donePct) + 30), { type: 'number', min: 1, max: 99, step: 1 });
+        const progField = field(T('inv.progress'), prog);
+        const pf = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
+        const bar = baseHT > 0 ? el('div', { style: 'margin:4px 0 12px' },
+            el('div', { style: 'height:8px;border-radius:99px;background:#e2e8f0;overflow:hidden' }, el('div', { style: 'height:100%;background:#ea580c;width:' + Math.min(100, donePct).toFixed(1) + '%' })),
+            el('p', { class: 'hint', style: 'margin-top:6px', text: T('inv.billed', { done: eur(depHT), total: eur(baseHT), pct: pf(donePct), rest: eur(restHT) }) })) : '';
         const dueDef = P.invoice_due_days == null ? 30 : Number(P.invoice_due_days);
         const due = select(String([0, 15, 30, 45, 60].includes(dueDef) ? dueDef : 30), [['0', T('inv.onReceipt')], ['15', T('inv.days', { n: 15 })], ['30', T('inv.days', { n: 30 })], ['45', T('inv.days', { n: 45 })], ['60', T('inv.days', { n: 60 })]]);
         const svc = input(isoDay(new Date()), { type: 'date' });
         const go = el('button', { class: 'btn btn-p', type: 'button' }, CD.icon('receipt'), T('inv.issue'));
         const depTotal = deposits.reduce((s, i) => s + (Number(i.total_ttc) || 0), 0);
-        const sync = () => { pctField.style.display = kind.value === 'deposit' ? '' : 'none'; };
-        kind.onchange = sync; sync();
+        const sync = () => {
+            const dep = kind.value === 'deposit';
+            modeField.style.display = dep ? '' : 'none';
+            pctField.style.display = dep && mode.value === 'pct' ? '' : 'none';
+            amtField.style.display = dep && mode.value === 'eur' ? '' : 'none';
+            progField.style.display = kind.value === 'situation' ? '' : 'none';
+        };
+        kind.onchange = sync; mode.onchange = sync; sync();
         if (existing.length) box.append(el('label', { class: 'f', text: T('inv.existing') }), el('div', { class: 'list', style: 'margin-bottom:12px' }, existing.map(invoiceItem)));
-        box.append(el('div', { class: 'grid g2' }, field(T('inv.create'), kind), pctField, field(T('inv.dueDays'), due), field(T('inv.serviceDate'), svc)),
-            deposits.length ? el('p', { class: 'hint', text: T('inv.depositsDone', { total: eur(depTotal) }) }) : '',
+        box.append(bar, el('div', { class: 'grid g2' }, field(T('inv.create'), kind), modeField, pctField, amtField, progField, field(T('inv.dueDays'), due), field(T('inv.serviceDate'), svc)),
+            deposits.length && !bar ? el('p', { class: 'hint', text: T('inv.depositsDone', { total: eur(depTotal) }) }) : '',
             el('p', { class: 'hint', text: T('inv.issueWarn') }), go);
         go.onclick = async () => {
             const d = q.data || {}, franchise = P.vat_regime === 'franchise', rate = franchise ? 0 : Number(d.vatRate) || 0;
             let lines = (d.lines || []).map((l) => ({ label: l.label, qty: Number(l.qty) || 0, unit: l.unit || '', unitPrice: Number(l.unitPrice) || 0, kind: l.kind }));
-            let deductions = [], prepaid = 0;
-            if (kind.value === 'deposit') {
-                const p = Number(pct.value);
-                if (!(p >= 1 && p <= 99)) return toast(T('inv.pctBad'));
+            let deductions = [], prepaid = 0, extra = {};
+            const ref = ' le devis ' + q.number + (q.title ? ' – ' + q.title : '');
+            if (kind.value === 'deposit' || kind.value === 'situation') {
                 const base = CD.totals(lines, rate).ht;
-                lines = [{ label: "Acompte de " + p + " % sur le devis " + q.number + (q.title ? ' – ' + q.title : ''), qty: 1, unit: '', unitPrice: Math.round(base * p) / 100, kind: 'deposit' }];
+                let amount, label;
+                if (kind.value === 'situation') {
+                    const p = Number(prog.value);
+                    if (!(p > donePct + 0.05 && p < 100)) return toast(T('inv.progressBad', { pct: pf(donePct) }), 6000);
+                    amount = r2(base * p / 100 - depHT);
+                    label = 'Situation de travaux n° ' + (nSit + 1) + ' – avancement cumulé ' + p + ' % sur' + ref + (depHT > 0 ? ' (déjà facturé : ' + pf(donePct) + ' %)' : '');
+                    extra = { situation: nSit + 1, progress: p };
+                } else if (mode.value === 'pct') {
+                    const p = Number(pct.value);
+                    if (!(p >= 1 && p <= 99)) return toast(T('inv.pctBad'));
+                    amount = r2(base * p / 100);
+                    label = 'Acompte de ' + p + ' % sur' + ref;
+                    extra = { depositPct: p };
+                } else {
+                    amount = r2(Number(String(amt.value).replace(',', '.')));
+                    if (!(amount > 0)) return toast(T('inv.amountBad'));
+                    label = 'Acompte sur' + ref;
+                }
+                if (depHT + amount > base - 0.005) return toast(T('inv.overBill', { rest: eur(restHT) }), 7000);
+                lines = [{ label, qty: 1, unit: '', unitPrice: amount, kind: 'deposit' }];
             } else if (kind.value === 'balance') {
                 deductions = deposits.map((i) => ({ number: i.number, ht: Number(i.total_ht), vat: Number(i.total_vat), ttc: Number(i.total_ttc) }));
                 prepaid = Math.round(depTotal * 100) / 100;
             }
-            if (kind.value !== 'deposit' && existing.some((i) => ['invoice', 'balance'].includes(i.kind) && i.status !== 'cancelled') && !confirm(T('inv.already'))) return;
+            const storeKind = kind.value === 'situation' ? 'deposit' : kind.value;
+            if (storeKind !== 'deposit' && existing.some((i) => ['invoice', 'balance'].includes(i.kind) && i.status !== 'cancelled') && !confirm(T('inv.already'))) return;
             const t = CD.totals(lines, rate);
             const days = Number(due.value), dueDate = days > 0 ? isoDay(new Date(Date.now() + days * 864e5)) : null;
             const body = {
-                user_id: P.id, quote_id: q.id, kind: kind.value, due_date: dueDate, service_date: svc.value || null,
+                user_id: P.id, quote_id: q.id, kind: storeKind, due_date: dueDate, service_date: svc.value || null,
                 client_name: q.client_name || '', client_email: q.client_email || '', client_phone: q.client_phone || '', client_address: q.client_address || '',
                 title: q.title || '', total_ht: t.ht, total_vat: franchise ? 0 : t.vat, total_ttc: franchise ? t.ht : t.ttc, prepaid,
-                data: { lines, vatRate: rate, quoteNumber: q.number, depositPct: kind.value === 'deposit' ? Number(pct.value) : null, deductions, seller: CD.sellerSnapshot(P) }
+                data: { lines, vatRate: rate, quoteNumber: q.number, depositPct: extra.depositPct || null, situation: extra.situation || null, progress: extra.progress || null, deductions, seller: CD.sellerSnapshot(P) }
             };
             busy(go, true);
             try {
@@ -826,7 +868,7 @@
                         user_id: P.id, quote_id: old.quote_id, kind: old.kind, due_date: days > 0 ? isoDay(new Date(Date.now() + days * 864e5)) : null, service_date: svc.value || null,
                         client_name: cName.value.trim(), client_email: cEmail.value.trim(), client_phone: cPhone.value.trim(), client_address: cAddr.value.trim(), client_siren: cSiren.value.replace(/\s/g, ''),
                         title: title.value.trim(), total_ht: t.ht, total_vat: franchise ? 0 : t.vat, total_ttc: franchise ? t.ht : t.ttc, prepaid,
-                        data: { lines: clean, vatRate: rate, quoteNumber: d.quoteNumber, depositPct: d.depositPct || null, deductions: old.kind === 'balance' ? d.deductions || [] : [], replaces: old.number, seller: CD.sellerSnapshot(P) } } });
+                        data: { lines: clean, vatRate: rate, quoteNumber: d.quoteNumber, depositPct: d.depositPct || null, situation: d.situation || null, progress: d.progress || null, deductions: old.kind === 'balance' ? d.deductions || [] : [], replaces: old.number, seller: CD.sellerSnapshot(P) } } });
                     location.hash = 'invoice/' + r[0].id;
                 } catch (e) { toast(e.message); busy(go, false); }
             };

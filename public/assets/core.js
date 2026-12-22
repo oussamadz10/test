@@ -272,6 +272,8 @@
     CD.invoiceDue = (inv) => Math.round(((Number(inv.total_ttc) || 0) - (Number(inv.prepaid) || 0)) * 100) / 100;
     CD.invoiceLate = (inv) => inv.status === 'issued' && inv.kind !== 'credit' && inv.due_date && new Date(inv.due_date + 'T23:59:59') < new Date();
     const KIND_TITLE = { invoice: 'FACTURE', deposit: "FACTURE D'ACOMPTE", balance: 'FACTURE DE SOLDE', credit: 'AVOIR' };
+    // Facture de situation (avancement des travaux) : rangée avec les acomptes (kind 'deposit'), déduite de la facture de solde
+    CD.invoiceTitle = (inv) => (inv.kind === 'deposit' && inv.data && inv.data.situation ? 'FACTURE DE SITUATION' : KIND_TITLE[inv.kind] || 'FACTURE');
     CD.invoiceDoc = function (inv, opts) {
         opts = opts || {}; const eur = CD.eur, FORM_LABEL = CD.FORM_LABEL;
         const d = inv.data || {}, S = d.seller || {}, lines = d.lines || [], franchise = S.vat_regime === 'franchise';
@@ -293,7 +295,7 @@
   <div style="display:flex;justify-content:space-between;gap:20px;align-items:flex-start">
     <div>${S.logo_url ? `<img src="${f(S.logo_url)}" alt="" style="max-height:60px;max-width:180px;margin-bottom:6px"><br>` : ''}<div class="co">${f(S.company_name)}</div>
       <div>${FORM_LABEL[S.legal_form] || ''}</div><div>${co}</div><div>${[f(S.phone), f(S.contact_email)].filter(Boolean).join(' · ')}</div><div style="font-size:11px;color:#555">${ids}</div></div>
-    <div style="text-align:end"><h1>${KIND_TITLE[inv.kind] || 'FACTURE'}</h1><div>N° <b>${f(inv.number)}</b></div><div>Date d'émission : ${day(inv.issue_date)}</div>${inv.service_date ? `<div>Date des travaux : ${day(inv.service_date)}</div>` : ''}${credit ? '' : `<div>Échéance : <b>${inv.due_date ? day(inv.due_date) : 'à réception'}</b></div>`}${d.quoteNumber ? `<div>Devis de référence : ${f(d.quoteNumber)}</div>` : ''}${d.replaces ? `<div>Annule et remplace la facture n° ${f(d.replaces)}</div>` : ''}</div>
+    <div style="text-align:end"><h1>${CD.invoiceTitle(inv)}</h1><div>N° <b>${f(inv.number)}</b></div><div>Date d'émission : ${day(inv.issue_date)}</div>${inv.service_date ? `<div>Date des travaux : ${day(inv.service_date)}</div>` : ''}${credit ? '' : `<div>Échéance : <b>${inv.due_date ? day(inv.due_date) : 'à réception'}</b></div>`}${d.quoteNumber ? `<div>Devis de référence : ${f(d.quoteNumber)}</div>` : ''}${d.replaces ? `<div>Annule et remplace la facture n° ${f(d.replaces)}</div>` : ''}</div>
   </div>
   ${paid}${cancelled}${creditRef}
   <div class="boxes"><div class="bx"><b>Objet</b><br>${f(inv.title)}<div style="color:#555;margin-top:4px">Opération : prestation de services</div></div>
@@ -338,7 +340,7 @@
   </rsm:ExchangedDocumentContext>
   <rsm:ExchangedDocument>
     <ram:ID>${x(inv.number)}</ram:ID>
-    <ram:TypeCode>${inv.kind === 'credit' ? '381' : inv.kind === 'deposit' ? '386' : '380'}</ram:TypeCode>
+    <ram:TypeCode>${inv.kind === 'credit' ? '381' : inv.kind === 'deposit' && !(inv.data && inv.data.situation) ? '386' : '380'}</ram:TypeCode>
     <ram:IssueDateTime><udt:DateTimeString format="102">${dt(inv.issue_date)}</udt:DateTimeString></ram:IssueDateTime>
     <ram:IncludedNote><ram:Content>${x(inv.title)}</ram:Content></ram:IncludedNote>
   </rsm:ExchangedDocument>
