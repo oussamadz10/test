@@ -53,7 +53,7 @@ def head(title, desc, url, ld):
 <style>{CSS}</style>
 {''.join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in ld)}
 <script defer src="/_vercel/insights/script.js"></script>
-<script defer src="/assets/consent.js?v=4"></script>
+<script defer src="/assets/consent.js?v=5"></script>
 <script defer src="/assets/back.js?v=1"></script>
 </head>
 <body>

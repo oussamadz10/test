@@ -2,11 +2,14 @@
 // Rien n'est chargé à l'ouverture de l'application : Google Tag Manager n'est chargé qu'au moment
 // de la création d'un compte, et UNIQUEMENT si le visiteur a accepté les cookies sur le site public
 // (clé cd_consent, bandeau de consent.js). Aucune donnée personnelle n'est envoyée : ni e-mail, ni nom.
-// Dans Google Tag Manager, déclencher la balise de conversion Google Ads (ou l'évènement GA4)
-// sur l'évènement personnalisé « sign_up ».
+// La conversion Google Ads est envoyée directement (gtag, send_to) ; l'évènement « sign_up » est aussi poussé
+// dans le dataLayer pour Google Analytics.
 (function () {
   'use strict';
   var GTM_ID = 'GTM-M4X9PDCP';
+  var ADS_ID = 'AW-865905253';
+  // Action de conversion Google Ads « ChronoDevis – Inscription essai gratuit »
+  var ADS_SIGNUP = 'AW-865905253/yKwECKHX6tMdEOXU8pwD';
   var MAX_AGE = 1000 * 60 * 60 * 24 * 182;
   var ALLOWED = { sign_up: 1, begin_checkout: 1, purchase: 1 };
   var loaded = false;
@@ -31,7 +34,14 @@
       s.async = true;
       s.src = 'https://www.googletagmanager.com/gtm.js?id=' + GTM_ID;
       document.head.appendChild(s);
+      gtag('js', new Date());
+      gtag('config', ADS_ID);
+      var a = document.createElement('script');
+      a.async = true;
+      a.src = 'https://www.googletagmanager.com/gtag/js?id=' + ADS_ID;
+      document.head.appendChild(a);
     }
+    if (ev === 'sign_up') gtag('event', 'conversion', { send_to: ADS_SIGNUP });
     var o = { event: ev };
     data = data || {};
     Object.keys(data).forEach(function (k) {
