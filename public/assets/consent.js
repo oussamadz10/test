@@ -4,6 +4,7 @@
 // Chargé uniquement sur les pages publiques (accueil, guides, pages légales), jamais dans l'espace client.
 (function () {
   var GTM_ID = 'GTM-M4X9PDCP';
+  var ADS_ID = 'AW-865905253';   // Google Ads : enregistre le clic publicitaire (gclid) pour attribuer l'inscription
   var KEY = 'cd_consent';
   var MAX_AGE = 1000 * 60 * 60 * 24 * 182;   // 6 mois
 
@@ -40,6 +41,12 @@
     s.async = true;
     s.src = 'https://www.googletagmanager.com/gtm.js?id=' + GTM_ID;
     document.head.appendChild(s);
+    gtag('js', new Date());
+    gtag('config', ADS_ID);
+    var a = document.createElement('script');
+    a.async = true;
+    a.src = 'https://www.googletagmanager.com/gtag/js?id=' + ADS_ID;
+    document.head.appendChild(a);
   }
   function clearGaCookies() {
     document.cookie.split(';').forEach(function (c) {
