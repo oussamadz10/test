@@ -183,8 +183,8 @@
                     if (DISPOSABLE.test(email.value)) throw new Error(T('su.disposable'));
                     if (!strongPass(pass.value)) throw new Error(T('auth.passHint'));
                     const j = await CD.auth.signUp(email.value.trim(), pass.value, CD.ref ? { lang: CD.lang, ref: CD.ref } : { lang: CD.lang });
-                    // Mesure des publicités Meta : seulement si les cookies ont été acceptés, sans e-mail ni nom
-                    try { if (window.cdMeta) window.cdMeta('CompleteRegistration', { content_name: 'signup', status: j.access_token ? 'confirmed' : 'pending' }); } catch (_) {}
+                    // Mesure de l'inscription pour Google (gconv.js) : seulement si les cookies ont été acceptés, sans e-mail ni nom
+                    try { if (window.cdConv) window.cdConv('sign_up', { method: 'email', status: j.access_token ? 'confirmed' : 'pending' }); } catch (_) {}
                     if (j.access_token) return boot();
                     return checkMail(form, email.value.trim());
                 }

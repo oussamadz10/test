@@ -1,4 +1,4 @@
-// ChronoDevis – consentement aux cookies de mesure d'audience (Google Tag Manager) et au pixel Meta (mpx.js)
+// ChronoDevis – consentement aux cookies Google (Tag Manager, Analytics et mesure des publicités Google Ads)
 // Conforme aux recommandations CNIL : rien n'est chargé avant le choix, « Refuser » aussi visible
 // qu'« Accepter », choix conservé 6 mois, modifiable à tout moment (lien « Cookies » du pied de page).
 // Chargé uniquement sur les pages publiques (accueil, guides, pages légales), jamais dans l'espace client.
@@ -8,10 +8,10 @@
   var MAX_AGE = 1000 * 60 * 60 * 24 * 182;   // 6 mois
 
   var T = {
-    fr: { txt: 'Avec votre accord, nous mesurons la fréquentation du site (Google) et l\'efficacité de nos publicités (Meta). Aucune donnée n\'est revendue et vous pouvez changer d\'avis à tout moment (lien « Cookies » en bas de page).', ok: 'Accepter', no: 'Refuser', more: 'En savoir plus', link: 'Cookies' },
-    en: { txt: 'With your consent, we measure site traffic (Google) and how well our ads work (Meta). No data is sold, and you can change your mind at any time (\u201cCookies\u201d link at the bottom of the page).', ok: 'Accept', no: 'Decline', more: 'Learn more', link: 'Cookies' },
-    es: { txt: 'Con su consentimiento, medimos el tráfico del sitio (Google) y la eficacia de nuestros anuncios (Meta). No vendemos ningún dato y puede cambiar de opinión en cualquier momento (enlace «Cookies» al pie de página).', ok: 'Aceptar', no: 'Rechazar', more: 'Más información', link: 'Cookies' },
-    ar: { txt: 'بموافقتك، نقيس عدد زيارات الموقع (Google) وفعالية إعلاناتنا (Meta). لا نبيع أي بيانات، ويمكنك تغيير رأيك في أي وقت (رابط «ملفات تعريف الارتباط» أسفل الصفحة).', ok: 'قبول', no: 'رفض', more: 'اعرف المزيد', link: 'ملفات تعريف الارتباط' }
+    fr: { txt: 'Avec votre accord, nous mesurons la fréquentation du site et l\'efficacité de nos publicités (Google). Aucune donnée n\'est revendue et vous pouvez changer d\'avis à tout moment (lien « Cookies » en bas de page).', ok: 'Accepter', no: 'Refuser', more: 'En savoir plus', link: 'Cookies' },
+    en: { txt: 'With your consent, we measure site traffic and how well our ads work (Google). No data is sold, and you can change your mind at any time (\u201cCookies\u201d link at the bottom of the page).', ok: 'Accept', no: 'Decline', more: 'Learn more', link: 'Cookies' },
+    es: { txt: 'Con su consentimiento, medimos el tráfico del sitio y la eficacia de nuestros anuncios (Google). No vendemos ningún dato y puede cambiar de opinión en cualquier momento (enlace «Cookies» al pie de página).', ok: 'Aceptar', no: 'Rechazar', more: 'Más información', link: 'Cookies' },
+    ar: { txt: 'بموافقتك، نقيس عدد زيارات الموقع وفعالية إعلاناتنا (Google). لا نبيع أي بيانات، ويمكنك تغيير رأيك في أي وقت (رابط «ملفات تعريف الارتباط» أسفل الصفحة).', ok: 'قبول', no: 'رفض', more: 'اعرف المزيد', link: 'ملفات تعريف الارتباط' }
   };
   var lang = (document.documentElement.lang || 'fr').slice(0, 2);
   var t = T[lang] || T.fr;
@@ -33,8 +33,8 @@
   var loaded = false;
   function loadGtm() {
     if (loaded) return; loaded = true;
-    gtag('consent', 'update', { analytics_storage: 'granted' });   // Google : mesure d'audience uniquement
-    if (window.cdMeta) window.cdMeta('PageView');                    // Meta : mesure des publicités (mpx.js)
+    // Google : mesure d'audience + mesure des conversions Google Ads (accord donné via « Accepter »)
+    gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' });
     window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
     var s = document.createElement('script');
     s.async = true;
@@ -44,7 +44,7 @@
   function clearGaCookies() {
     document.cookie.split(';').forEach(function (c) {
       var n = c.split('=')[0].trim();
-      if (/^_ga|^_gid|^_gat/.test(n)) {
+      if (/^_ga|^_gid|^_gat|^_gcl/.test(n)) {
         var host = location.hostname, parts = host.split('.');
         [host, '.' + host, '.' + parts.slice(-2).join('.')].forEach(function (d) {
           document.cookie = n + '=; Max-Age=0; path=/; domain=' + d;
@@ -78,7 +78,7 @@
       b.addEventListener('click', fn);
       return b;
     }
-    box.appendChild(btn(t.no, false, function () { var was = loaded; save('no'); clearGaCookies(); if (window.cdMetaClear) window.cdMetaClear(); hide(); if (was) location.reload(); }));
+    box.appendChild(btn(t.no, false, function () { var was = loaded; save('no'); clearGaCookies(); hide(); if (was) location.reload(); }));
     box.appendChild(btn(t.ok, true, function () { save('yes'); hide(); loadGtm(); }));
     bar.appendChild(p); bar.appendChild(box);
     document.body.appendChild(bar);
